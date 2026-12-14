@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useBlocker, useNavigate } from 'react-router-dom'
 import { AppBar } from '../components/AppBar'
 import { useAppFeedback } from '../context/AppFeedback'
 import { deleteMonths, putMonths } from '../data/db'
@@ -68,6 +68,13 @@ export function ImportPage() {
     phase === 'saving' ||
     appending
 
+  const hasPendingPreview =
+    inPreview &&
+    phase !== 'saving' &&
+    (successes.length > 0 || failures.length > 0)
+
+  const blocker = useBlocker(hasPendingPreview)
+
   useEffect(() => {
     setHideNav(inPreview)
     return () => setHideNav(false)
@@ -81,13 +88,35 @@ export function ImportPage() {
     setFolderApi(supportsFolderPickUi())
   }, [])
 
-  function resetToIdle() {
-    if (phase === 'saving' || appending) return
+  useEffect(() => {
+    if (!hasPendingPreview) return
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+  }, [hasPendingPreview])
+
+  useEffect(() => {
+    if (blocker.state !== 'blocked') return
+    const leave = window.confirm('未导入，确定离开？')
+    if (leave) blocker.proceed()
+    else blocker.reset()
+  }, [blocker])
+
+  function clearPreview() {
     appendRef.current = false
     setPhase('idle')
     setSuccesses([])
     setFailures([])
     setError(null)
+  }
+
+  function requestLeavePreview() {
+    if (phase === 'saving' || appending) return
+    if (hasPendingPreview && !window.confirm('未导入，确定离开？')) return
+    clearPreview()
   }
 
   function toggleSelect(yearMonth: string) {
@@ -248,7 +277,7 @@ export function ImportPage() {
     return (
       <div className="import-page import-page--preview">
         {fileInputs}
-        <AppBar title="预览" onBack={resetToIdle} />
+        <AppBar title="预览" onBack={requestLeavePreview} />
 
         <div className="import-page__preview">
           {successes.map((s) => (
