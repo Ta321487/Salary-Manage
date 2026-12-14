@@ -68,9 +68,9 @@ npm run preview -- --host
 适合把 **前端壳** 发到公网 HTTPS，手机用流量也能打开。
 
 1. 代码在 GitHub 仓库（本项目：`Ta321487/Salary-Manage`）。  
-2. `app` 工程就绪后：`npm run build`，用 GitHub Pages 发布 `dist/`（或 Actions 自动发布；工程落地后再配）。  
-3. 访问形如：`https://ta321487.github.io/Salary-Manage/`（以仓库 Pages 设置为准）。  
-4. 若站点在子路径，Vite 需配置 `base: '/Salary-Manage/'`。
+2. 推送 `main` 后由 Actions 自动构建并发布 `app/dist/`（工作流：`.github/workflows/pages.yml`）。  
+3. 仓库 **Settings → Pages → Source** 选 **GitHub Actions**（首次需点一次）。  
+4. 手机打开：`https://ta321487.github.io/Salary-Manage/`（Vite `base` 已配为该子路径）。
 
 **数据在哪：** Pages 上只有网页代码。工资在**当前手机/电脑浏览器本地**；导出的归档 JSON 在**你点导出的那台设备**上，不会自动出现在 GitHub。
 
