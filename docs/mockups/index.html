@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>工资洞察 · UI 预览</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* COLOR.md · Ledger Ink */
+      --color-bg: #F4F5F2;
+      --color-surface: #FFFFFF;
+      --color-surface-muted: #EEF0EB;
+      --color-border: #DCDFD8;
+      --color-text: #14161A;
+      --color-text-secondary: #5A616C;
+      --color-text-tertiary: #8B929E;
+      --color-primary: #1B3348;
+      --color-up: #18794A;
+      --color-down: #C62828;
+      --color-flat: #5A616C;
+      --color-warn-bg: #FBF3D9;
+      --color-warn-text: #7A6410;
+      --color-info-bg: #EAF0F5;
+      --color-info-text: #3F4A57;
+      --color-danger: #C62828;
+      --color-danger-bg: #FDECEC;
+      --color-nav-inactive: #8B929E;
+      /* short aliases used by this mockup */
+      --bg: var(--color-bg);
+      --ink: var(--color-text);
+      --muted: var(--color-text-secondary);
+      --up: var(--color-up);
+      --down: var(--color-down);
+      --flat: var(--color-flat);
+      --warn-bg: var(--color-warn-bg);
+      --warn-ink: var(--color-warn-text);
+      --info-bg: var(--color-info-bg);
+      --primary: var(--color-primary);
+      --line: var(--color-border);
+      --white: var(--color-surface);
+      --err: var(--color-danger);
+      --phone: 360px;
+      --phone-h: 740px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Noto Sans SC", "DM Sans", system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 0%, #e8eef5 0%, transparent 55%),
+        radial-gradient(ellipse 60% 40% at 90% 100%, #ebe8e2 0%, transparent 50%),
+        #d8dde3;
+      color: var(--ink);
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    header.top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    header.top h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    header.top p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tabs button {
+      border: 1px solid #c5ccd6;
+      background: rgba(255,255,255,0.7);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .tabs button[aria-selected="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .stage {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .phone {
+      width: var(--phone);
+      height: var(--phone-h);
+      background: #0f1218;
+      border-radius: 36px;
+      padding: 12px;
+      box-shadow:
+        0 0 0 1px #2a3140,
+        0 24px 48px rgba(15, 18, 24, 0.35);
+      position: relative;
+      flex-shrink: 0;
+      /* 给绝对定位的各屏当定位容器 */
+      isolation: isolate;
+    }
+    .phone::before {
+      content: "";
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 96px;
+      height: 22px;
+      background: #0f1218;
+      border-radius: 0 0 14px 14px;
+      z-index: 5;
+    }
+    /* 不用 display:none 藏屏，否则 SVG <use> 切回来会丢图标 */
+    .screen {
+      height: 100%;
+      background: var(--bg);
+      border-radius: 26px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+      inset: 12px;
+      visibility: hidden;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 0;
+    }
+    .screen.active {
+      visibility: visible;
+      pointer-events: auto;
+      opacity: 1;
+      z-index: 1;
+      position: relative;
+      inset: auto;
+    }
+
+    .status {
+      height: 36px;
+      padding: 10px 20px 0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+      font-family: "DM Sans", sans-serif;
+    }
+
+    .appbar {
+      padding: 8px 20px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .appbar h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .appbar .meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .scroll {
+      flex: 1;
+      overflow: auto;
+      padding: 8px 20px 16px;
+    }
+
+    .label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .pay {
+      margin: 4px 0 0;
+      font-size: 2.35rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      font-family: "DM Sans", "Noto Sans SC", sans-serif;
+      line-height: 1.15;
+    }
+    .verdict {
+      margin: 14px 0 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .verdict.down { color: var(--down); }
+    .verdict.up { color: var(--up); }
+    .verdict.flat { color: var(--flat); }
+
+    .banner {
+      margin-top: 16px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      line-height: 1.4;
+    }
+    .banner.warn { background: var(--warn-bg); color: var(--warn-ink); }
+    .banner.info { background: var(--info-bg); color: var(--color-info-text); }
+
+    .block-title {
+      margin: 22px 0 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .cause {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.92rem;
+    }
+    .cause:last-child { border-bottom: 0; }
+    .cause .amt {
+      font-variant-numeric: tabular-nums;
+      font-family: "DM Sans", sans-serif;
+      font-weight: 600;
+    }
+    .cause .amt.neg { color: var(--down); }
+    .cause .amt.pos { color: var(--up); }
+
+    .month-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 0;
+      font-size: 0.9rem;
+      border-bottom: 1px solid var(--line);
+      font-variant-numeric: tabular-nums;
+    }
+    .month-row span:first-child { color: var(--muted); }
+    .month-row strong { font-weight: 600; font-family: "DM Sans", sans-serif; }
+
+    .linkish {
+      display: block;
+      width: 100%;
+      margin-top: 18px;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid var(--line);
+      background: var(--white);
+      border-radius: 10px;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--line);
+      background: var(--white);
+      padding: 8px 0 14px;
+    }
+    .nav button {
+      border: 0;
+      background: transparent;
+      font: inherit;
+      font-size: 0.72rem;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav button.on { color: var(--primary); font-weight: 600; }
+    .nav .ico {
+      width: 22px;
+      height: 22px;
+      display: block;
+      color: inherit;
+    }
+    .nav .ico svg { width: 100%; height: 100%; display: block; }
+
+    .icon {
+      width: 1em;
+      height: 1em;
+      display: inline-block;
+      vertical-align: -0.15em;
+      flex-shrink: 0;
+    }
+    .icon svg { width: 100%; height: 100%; display: block; }
+
+    .verdict .icon { width: 1.05em; height: 1.05em; margin-right: 4px; }
+    .banner { display: flex; align-items: center; gap: 8px; }
+    .banner .icon { width: 16px; height: 16px; opacity: 0.9; }
+    .btn.primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn .icon { width: 18px; height: 18px; }
+    .linkish { display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .linkish .icon { width: 16px; height: 16px; color: var(--primary); }
+    .back { display: inline-flex; align-items: center; gap: 2px; }
+    .back .icon { width: 18px; height: 18px; color: var(--primary); }
+    .kv .icon, .cause .icon { width: 14px; height: 14px; margin-right: 6px; color: var(--muted); }
+    .cause { gap: 8px; }
+    .cause > span:first-child { display: inline-flex; align-items: center; }
+    .month-row span:first-child { display: inline-flex; align-items: center; gap: 6px; }
+    .month-row .icon { width: 14px; height: 14px; color: var(--muted); }
+    .btn {
+      display: block;
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn.primary { background: var(--primary); color: #fff; }
+    .btn.ghost {
+      background: transparent;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 28px 40px;
+      gap: 10px;
+    }
+    .empty .mark {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #1E3A5F, #3d5a80);
+      margin-bottom: 8px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+    }
+    .empty .mark .icon { width: 28px; height: 28px; color: #fff; }
+    .empty h3 { margin: 0; font-size: 1.1rem; }
+    .empty p { margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.5; }
+
+    .skel {
+      background: linear-gradient(90deg, var(--color-surface-muted) 25%, #e7e9e4 50%, var(--color-surface-muted) 75%);
+      background-size: 200% 100%;
+      animation: skel 1.1s ease-in-out infinite;
+      border-radius: 8px;
+    }
+    @keyframes skel {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skel-pay { height: 40px; width: 70%; margin-top: 8px; }
+    .skel-line { height: 16px; width: 55%; margin-top: 14px; }
+    .skel-row { height: 14px; width: 100%; margin-top: 12px; }
+    .btn.loading {
+      opacity: 0.85;
+      pointer-events: none;
+      position: relative;
+    }
+    .btn.loading::after {
+      content: "";
+      width: 14px; height: 14px;
+      margin-left: 8px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      display: inline-block;
+      vertical-align: -2px;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .card h4 {
+      margin: 0 0 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .card.bad { border-color: #e8b4b4; background: var(--color-danger-bg); }
+    .card.bad h4 { color: var(--err); }
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      padding: 3px 0;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .kv strong { color: var(--ink); font-weight: 600; font-family: "DM Sans", sans-serif; }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 0 0 16px;
+    }
+
+    .footer-bar {
+      padding: 12px 20px 18px;
+      background: var(--white);
+      border-top: 1px solid var(--line);
+    }
+    .sum {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .radio {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .radio label {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 12px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .radio label.on { border-color: var(--primary); background: #f3f6fa; }
+    .radio input { margin-top: 3px; }
+
+    .aside {
+      flex: 1;
+      min-width: 240px;
+      max-width: 360px;
+      background: rgba(255,255,255,0.72);
+      border: 1px solid #cfd6df;
+      border-radius: 16px;
+      padding: 18px 18px 16px;
+      backdrop-filter: blur(8px);
+    }
+    .aside h3 { margin: 0 0 8px; font-size: 0.95rem; }
+    .aside ul { margin: 0; padding-left: 1.1rem; color: var(--muted); font-size: 0.85rem; line-height: 1.55; }
+    .aside code {
+      font-size: 0.78rem;
+      background: #eef1f5;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .back {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .stat {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .stat .t { font-size: 0.72rem; color: var(--muted); }
+    .stat .v {
+      margin-top: 4px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-family: "DM Sans", sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <!-- 线宽图标：Material 风格，单色 currentColor -->
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"
+       style="position:absolute;width:0;height:0;overflow:hidden">
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/>
+    </symbol>
+    <symbol id="i-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3v10"/><path d="m8 9 4 4 4-4"/><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+    </symbol>
+    <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 5v14"/><path d="m6 13 6 6 6-6"/>
+    </symbol>
+    <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>
+    </symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m9 6 6 6-6 6"/>
+    </symbol>
+    <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 6 9 12l6 6"/>
+    </symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 7 7 0 1 0 20 14.5z"/>
+    </symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 12 12 4H5v7l8 8 7-7z"/><circle cx="8.5" cy="8.5" r="1"/>
+    </symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>
+    </symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 18h16"/><path d="m5 14 4-4 3 3 6-7"/>
+    </symbol>
+    <symbol id="i-skip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>
+    </symbol>
+  </svg>
+
+  <div class="page">
+    <header class="top">
+      <div>
+        <h1>工资洞察 · 界面预览</h1>
+        <p>按 <code>UI_SPEC.md</code> 上色的可点原型 · 用上方按钮切换状态</p>
+      </div>
+      <div class="tabs" role="tablist">
+        <button type="button" data-screen="home-down" aria-selected="true">首页 · 少了</button>
+        <button type="button" data-screen="home-empty">首页 · 空</button>
+        <button type="button" data-screen="home-loading">首页 · 加载</button>
+        <button type="button" data-screen="home-gap">首页 · 缺月</button>
+        <button type="button" data-screen="import">导入</button>
+        <button type="button" data-screen="import-parsing">导入 · 解析中</button>
+        <button type="button" data-screen="preview">批量预览</button>
+        <button type="button" data-screen="detail">月详情</button>
+        <button type="button" data-screen="settings">设置</button>
+      </div>
+    </header>
+
+    <div class="stage">
+      <div class="phone" aria-label="手机预览框">
+        <!-- 首页：少了 -->
+        <div class="screen active" id="home-down" data-nav="home">
+          <div class="status"><span>9:41</span><span>5G  ■■□</span></div>
+          <div class="appbar">
+            <h2>工资洞察</h2>
+            <span class="meta">2026-10</span>
+          </div>
+          <div class="scroll">
+            <div class="label">实发</div>
+            <div class="pay">¥2,640.00</div>
+            <p class="verdict down"><span class="icon"><svg><use href="#i-down"/></svg></span>比上月少了 ¥69.54</p>
+            <div class="block-title">主因</div>
+            <div class="cause"><span>其它奖金补助</span><span class="amt neg">−¥86.93</span></div>
+            <div class="cause"><span>本月预扣个税</span><span class="amt pos">+¥17.39</span></div>
+            <div class="block-title">近月</div>
+            <div class="month-row"><span><span class="icon"><svg><use href="#i-cal"/></svg></span>2026-09</span><strong>¥2,709.54</strong></div>
+            <div class="month-row"><span><span class="icon"><svg><use href="#i-cal"/></svg></span>2026-08</span><strong>¥2,466.31</strong></div>
+            <div class="month-row"><span><span class="icon"><svg><use href="#i-cal"/></svg></span>2026-06</span><strong>¥3,240.36</strong></div>
+            <button type="button" class="linkish" data-screen="detail">明细<span class="icon"><svg><use href="#i-chevron"/></svg></span></button>
+          </div>
+          <nav class="nav">
+            <button type="button" class="on"><span class="ico"><svg><use href="#i-home"/></svg></span>首页</button>
+            <button type="button" data-screen="import"><span class="ico"><svg><use href="#i-import"/></svg></span>导入</button>
+            <button type="button" data-screen="settings"><span class="ico"><svg><use href="#i-settings"/></svg></span>设置</button>
+          </nav>
+        </div>
+
+        <!-- 空状态 -->
+        <div class="screen" id="home-empty" data-nav="home">
+          <div class="status"><span>9:41</span><span>5G  ■■□</span></div>
+          <div class="appbar"><h2>工资洞察</h2></div>
+          <div class="empty">
+            <div class="mark" aria-hidden="true"><span class="icon"><svg><use href="#i-trend"/></svg></span></div>
+            <h3>还没有数据</h3>
+            <div style="height:12px"></div>
+            <button type="button" class="btn primary" data-screen="import" style="width:auto;padding:14px 28px"><span class="icon"><svg><use href="#i-import"/></svg></span>导入工资条</button>
+          </div>
+          <nav class="nav">
+            <button type="button" class="on"><span class="ico"><svg><use href="#i-home"/></svg></span>首页</button>
+            <button type="button" data-screen="import"><span class="ico"><svg><use href="#i-import"/></svg></span>导入</button>
+            <button type="button" data-screen="settings"><span class="ico"><svg><use href="#i-settings"/></svg></span>设置</button>
+          </nav>
+        </div>
+
+        <!-- 加载态 -->
+        <div class="screen" id="home-loading" data-nav="home">
+          <div class="status"><span>9:41</span><span>5G  ■■□</span></div>
+          <div class="appbar">
+            <h2>工资洞察</h2>
+            <span class="meta skel" style="width:64px;height:12px;display:inline-block"></span>
+          </div>
+          <div class="scroll">
+            <div class="label">实发</div>
+            <div class="skel skel-pay"></div>
+            <div class="skel skel-line"></div>
+            <div class="block-title">主因</div>
+            <div class="skel skel-row"></div>
+            <div class="skel skel-row"></div>
+            <div class="block-title">近月</div>
+            <div class="skel skel-row"></div>
+            <div class="skel skel-row"></div>
+          </div>
+          <nav class="nav">
+            <button type="button" class="on"><span class="ico"><svg><use href="#i-home"/></svg></span>首页</button>
+            <button type="button" data-screen="import"><span class="ico"><svg><use href="#i-import"/></svg></span>导入</button>
+            <button type="button" data-screen="settings"><span class="ico"><svg><use href="#i-settings"/></svg></span>设置</button>
+          </nav>
+        </div>
+
+        <!-- 缺月 -->
+        <div class="screen" id="home-gap" data-nav="home">
+          <div class="status"><span>9:41</span><span>5G  ■■□</span></div>
+          <div class="appbar">
+            <h2>工资洞察</h2>
+            <span class="meta">2026-08</span>
+          </div>
+          <div class="scroll">
+            <div class="label">实发</div>
+            <div class="pay">¥2,466.31</div>
+            <div class="banner info"><span class="icon"><svg><use href="#i-info"/></svg></span>缺少上月</div>
+            <div class="block-title">近月</div>
+            <div class="month-row"><span><span class="icon"><svg><use href="#i-cal"/></svg></span>2026-06</span><strong>¥3,240.36</strong></div>
+            <div class="month-row"><span><span class="icon"><svg><use href="#i-cal"/></svg></span>2026-05</span><strong>¥2,016.29</strong></div>
+          </div>
+          <nav class="nav">
+            <button type="button" class="on"><span class="ico"><svg><use href="#i-home"/></svg></span>首页</button>
+            <button type="button" data-screen="import"><span class="ico"><svg><use href="#i-import"/></svg></span>导入</button>
+            <button type="button" data-screen="settings"><span class="ico"><svg><use href="#i-settings"/></svg></span>设置</button>
+          </nav>
+        </div>
+
+        <!-- 导入 -->
+        <div class="screen" id="import" data-nav="import">
+          <div class="status"><span>9:41</span><span>5G  ■■□</span></div>
+          <div class="appbar"><h2>导入</h2></div>
+          <div class="scroll">
+            <button type="button" class="btn primary" data-screen="preview" style="margin-top:8px"><span class="icon"><svg><use href="#i-file"/></svg></span>选择文件</button>
+            <div class="block-title">已导入</div>
+            <div class="month-row"><span><span class="icon"><svg><use href="#i-cal"/></svg></span>2026-10</span><strong>¥2,640.00</strong></div>
+            <div class="month-row"><span><span class="icon"><svg><use href="#i-cal"/></svg></span>2026-09</span><strong>¥2,709.54</strong></div>
+          </div>
+          <nav class="nav">
+            <button type="button" data-screen="home-down"><span class="ico"><svg><use href="#i-home"/></svg></span>首页</button>
+            <button type="button" class="on"><span class="ico"><svg><use href="#i-import"/></svg></span>导入</button>
+            <button type="button" data-screen="settings"><span class="ico"><svg><use href="#i-settings"/></svg></span>设置</button>
+          </nav>
+        </div>
+
+        <!-- 导入 · 解析中 -->
+        <div class="screen" id="import-parsing" data-nav="import">
+          <div class="status"><span>9:41</span><span>5G  ■■□</span></div>
+          <div class="appbar"><h2>导入</h2></div>
+          <div class="scroll">
+            <button type="button" class="btn primary loading" style="margin-top:8px">解析中</button>
+            <div class="block-title">已导入</div>
+            <div class="month-row"><span><span class="icon"><svg><use href="#i-cal"/></svg></span>2026-10</span><strong>¥2,640.00</strong></div>
+          </div>
+          <nav class="nav">
+            <button type="button" data-screen="home-down"><span class="ico"><svg><use href="#i-home"/></svg></span>首页</button>
+            <button type="button" class="on"><span class="ico"><svg><use href="#i-import"/></svg></span>导入</button>
+            <button type="button" data-screen="settings"><span class="ico"><svg><use href="#i-settings"/></svg></span>设置</button>
+          </nav>
+        </div>
+
+        <!-- 批量预览 -->
+        <div class="screen" id="preview" data-nav="import">
+          <div class="status"><span>9:41</span><span>5G  ■■□</span></div>
+          <div class="appbar">
+            <button type="button" class="back" data-screen="import"><span class="icon"><svg><use href="#i-back"/></svg></span></button>
+            <h2 style="font-size:1rem">预览</h2>
+            <span style="width:48px"></span>
+          </div>
+          <div class="scroll">
+            <div class="card">
+              <h4>2026-10</h4>
+              <div class="kv"><span>出勤工资</span><strong>¥2,500.00</strong></div>
+              <div class="kv"><span>其它奖金补助</span><strong>¥600.00</strong></div>
+              <div class="kv"><span>应发工资</span><strong>¥3,100.00</strong></div>
+              <div class="kv"><span>本月预扣个税</span><strong>¥460.00</strong></div>
+              <div class="kv"><span>实发工资</span><strong>¥2,640.00</strong></div>
+            </div>
+            <div class="card">
+              <h4>2026-09</h4>
+              <div class="kv"><span>出勤工资</span><strong>¥2,500.00</strong></div>
+              <div class="kv"><span>其它奖金补助</span><strong>¥686.93</strong></div>
+              <div class="kv"><span>应发工资</span><strong>¥3,186.93</strong></div>
+              <div class="kv"><span>本月预扣个税</span><strong>¥477.39</strong></div>
+              <div class="kv"><span>实发工资</span><strong>¥2,709.54</strong></div>
+            </div>
+            <div class="card bad">
+              <h4>跳过</h4>
+              <div class="kv"><span></span><strong style="color:var(--err)">缺实发</strong></div>
+            </div>
+          </div>
+          <div class="footer-bar">
+            <div class="sum">2 / 3</div>
+            <button type="button" class="btn primary" data-screen="home-down"><span class="icon"><svg><use href="#i-import"/></svg></span>导入</button>
+          </div>
+        </div>
+
+        <!-- 月详情 -->
+        <div class="screen" id="detail" data-nav="home">
+          <div class="status"><span>9:41</span><span>5G  ■■□</span></div>
+          <div class="appbar">
+            <button type="button" class="back" data-screen="home-down"><span class="icon"><svg><use href="#i-back"/></svg></span></button>
+            <h2 style="font-size:1rem">2026-10</h2>
+            <span style="width:48px"></span>
+          </div>
+          <div class="scroll">
+            <div class="detail-grid">
+              <div class="stat"><div class="t">应发工资</div><div class="v">¥3,100</div></div>
+              <div class="stat"><div class="t">实发工资</div><div class="v">¥2,640</div></div>
+            </div>
+            <div class="block-title">构成</div>
+            <div class="cause"><span>基本工资</span><span class="amt">¥2,230.00</span></div>
+            <div class="cause"><span>岗位工资</span><span class="amt">¥135.00</span></div>
+            <div class="cause"><span>月标准绩效工资</span><span class="amt">¥135.00</span></div>
+            <div class="cause"><span>月绩效实得工资</span><span class="amt">¥135.00</span></div>
+            <div class="cause"><span>月工资标准</span><span class="amt">¥2,500.00</span></div>
+            <div class="cause"><span>出勤工资</span><span class="amt">¥2,500.00</span></div>
+            <div class="cause"><span>其它奖金补助</span><span class="amt">¥600.00</span></div>
+            <div class="cause"><span>应发工资</span><span class="amt">¥3,100.00</span></div>
+            <div class="cause"><span>本月预扣个税</span><span class="amt neg">−¥460.00</span></div>
+            <div class="cause"><span>实发工资</span><span class="amt">¥2,640.00</span></div>
+            <div class="block-title">环比</div>
+            <p class="verdict down" style="margin-top:0;font-size:1rem"><span class="icon"><svg><use href="#i-down"/></svg></span>−¥69.54</p>
+          </div>
+        </div>
+
+        <!-- 设置 -->
+        <div class="screen" id="settings" data-nav="settings">
+          <div class="status"><span>9:41</span><span>5G  ■■□</span></div>
+          <div class="appbar"><h2>设置</h2></div>
+          <div class="scroll">
+            <div class="block-title" style="margin-top:4px">归档</div>
+            <button type="button" class="btn primary" style="margin-bottom:8px">导出归档</button>
+            <button type="button" class="btn" style="width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--white);color:var(--primary);font:inherit;font-weight:600">导入归档</button>
+            <div class="block-title">对比模式</div>
+            <div class="radio">
+              <label class="on"><input type="radio" name="mode" checked /> <span><strong>全历史环比</strong></span></label>
+              <label><input type="radio" name="mode" /> <span><strong>仅当前项目内</strong></span></label>
+            </div>
+            <div class="block-title">其他</div>
+            <div class="card" style="cursor:default">
+              <div class="kv"><span><span class="icon"><svg><use href="#i-tag"/></svg></span>项目管理</span><span class="icon" style="color:var(--muted)"><svg><use href="#i-chevron"/></svg></span></div>
+            </div>
+          </div>
+          <nav class="nav">
+            <button type="button" data-screen="home-down"><span class="ico"><svg><use href="#i-home"/></svg></span>首页</button>
+            <button type="button" data-screen="import"><span class="ico"><svg><use href="#i-import"/></svg></span>导入</button>
+            <button type="button" class="on"><span class="ico"><svg><use href="#i-settings"/></svg></span>设置</button>
+          </nav>
+        </div>
+      </div>
+
+      <aside class="aside">
+        <h3>怎么看</h3>
+        <ul>
+          <li>用浏览器打开本页；上方切换各状态。</li>
+          <li>颜色与层级对齐 <code>UI_SPEC.md</code>。</li>
+          <li>样例数字对齐验收锚点：2026-10 实发 ¥2640，比上月少约 ¥70。</li>
+          <li>预览区<strong>无</strong>姓名 / 工号 / 身份证。</li>
+          <li>近月用列表，<strong>不做图表</strong>（产品决策 D）。</li>
+          <li>第一期实现为 <strong>手机 Web / PWA</strong>（非安卓原生）。</li>
+        </ul>
+        <h3 style="margin-top:18px">文件</h3>
+        <ul>
+          <li><code>docs/mockups/index.html</code></li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll(".tabs button");
+    const screens = document.querySelectorAll(".screen");
+
+    function show(id) {
+      screens.forEach((s) => s.classList.toggle("active", s.id === id));
+      tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.screen === id)));
+    }
+
+    tabs.forEach((t) => t.addEventListener("click", () => show(t.dataset.screen)));
+    document.querySelectorAll("[data-screen]").forEach((el) => {
+      if (el.closest(".tabs")) return;
+      el.addEventListener("click", () => {
+        const id = el.getAttribute("data-screen");
+        if (id) show(id);
+      });
+    });
+    document.querySelectorAll(".radio label").forEach((label) => {
+      label.addEventListener("click", () => {
+        document.querySelectorAll(".radio label").forEach((l) => l.classList.remove("on"));
+        label.classList.add("on");
+      });
+    });
+  </script>
+</body>
+</html>

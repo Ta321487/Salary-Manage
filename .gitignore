@@ -1,0 +1,24 @@
+# 真实工资条（含身份信息）— 禁止提交
+中软工资条/
+**/中软工资条/
+
+# 归档真数据 / 本地导出
+*.salary-archive.json
+salary-archive-*.json
+
+# 依赖与构建
+node_modules/
+app/dist/
+dist/
+.vite/
+
+# 环境与系统
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+*.local
