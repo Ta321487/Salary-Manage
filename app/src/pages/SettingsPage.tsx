@@ -9,6 +9,7 @@ import {
   parseArchiveJson,
   serializeArchive,
 } from '../data/archive'
+import { downloadTextFile } from '../data/downloadFile'
 import { listMonths, putMonths } from '../data/db'
 import { useMonths } from '../hooks/useMonths'
 import './SettingsPage.css'
@@ -37,15 +38,17 @@ export function SettingsPage() {
       const all = await listMonths()
       const archive = buildArchive(all)
       const text = serializeArchive(archive)
-      const blob = new Blob([text], { type: 'application/json' })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = archiveDownloadName()
-      a.click()
-      URL.revokeObjectURL(url)
-      showToast({ kind: 'success', message: '已导出' })
-    } catch {
+      const mode = await downloadTextFile(
+        archiveDownloadName(),
+        text,
+        'application/json',
+      )
+      showToast({
+        kind: 'success',
+        message: mode === 'share' ? '已分享' : '已导出',
+      })
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return
       showToast({ kind: 'error', message: '导出失败' })
     } finally {
       setExporting(false)
@@ -124,7 +127,7 @@ export function SettingsPage() {
         <input
           ref={fileRef}
           type="file"
-          accept="application/json,.json"
+          accept=".json,application/json,text/plain,*/*"
           hidden
           onChange={(e) => void handleArchiveFile(e.target.files)}
         />

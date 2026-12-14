@@ -72,7 +72,8 @@ idle（有内容 / 空）
 | Archive-ExportIdle | 有数据 | 「导出归档」可点 |
 | Archive-ExportDisabled | 无数据 | 按钮禁用 |
 | Archive-Exporting | 生成并触发下载 | 按钮 loading |
-| Archive-ExportDone | 已触发下载 | Toast「已导出」 |
+| Archive-ExportDone | 已触发下载或系统分享 | Toast「已导出」/「已分享」 |
+| Archive-ExportFallback | 壳浏览器 download 不稳 | 优先 Web Share；仍失败短错误「导出失败」 |
 | Archive-ImportPicking | 选文件中 | 系统控件 |
 | Archive-ImportPreview | 校验通过 | 预览将恢复月份数 |
 | Archive-ImportInvalid | 格式/version 错 | 短错误，不写库 |

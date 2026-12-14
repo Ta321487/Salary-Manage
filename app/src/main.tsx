@@ -1,16 +1,33 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import { registerSW } from 'virtual:pwa-register'
 import App from './App'
 import './styles/global.css'
 
-registerSW({ immediate: true })
+async function start() {
+  // PWA 注册失败不得挡住主应用（部分壳浏览器 / 非 HTTPS 局域网）
+  try {
+    const { registerSW } = await import('virtual:pwa-register')
+    registerSW({
+      immediate: true,
+      onRegisterError() {
+        /* ignore */
+      },
+    })
+  } catch {
+    /* ignore */
+  }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <App />
-    </BrowserRouter>
-  </StrictMode>,
-)
+  const root = document.getElementById('root')
+  if (!root) return
+
+  createRoot(root).render(
+    <StrictMode>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
+        <App />
+      </BrowserRouter>
+    </StrictMode>,
+  )
+}
+
+void start()
