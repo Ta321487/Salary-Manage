@@ -1,0 +1,56 @@
+.verdict__month {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+.verdict__net {
+  margin: 0 0 12px;
+  font-size: 38px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.verdict__sentence {
+  margin: 0 0 16px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.verdict__sentence--up {
+  color: var(--color-up);
+}
+
+.verdict__sentence--down {
+  color: var(--color-down);
+}
+
+.verdict__sentence--flat {
+  color: var(--color-flat);
+}
+
+.verdict__causes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.verdict__causes li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+}
+
+.tone-up {
+  color: var(--color-up);
+  font-variant-numeric: tabular-nums;
+}
+
+.tone-down {
+  color: var(--color-down);
+  font-variant-numeric: tabular-nums;
+}

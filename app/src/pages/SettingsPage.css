@@ -1,0 +1,29 @@
+.settings__block {
+  margin-bottom: 28px;
+}
+
+.settings__block h2 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.settings__btn {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.settings__preview {
+  margin-top: 8px;
+}
+
+.settings__preview p {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+.settings__disabled-note {
+  margin: 0 0 8px;
+  font-size: 14px;
+}

@@ -1,0 +1,48 @@
+:root {
+  /* Neutrals */
+  --color-bg: #f4f5f2;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eef0eb;
+  --color-border: #dcdfd8;
+  --color-border-strong: #c5cac0;
+  --color-text: #14161a;
+  --color-text-secondary: #5a616c;
+  --color-text-tertiary: #8b929e;
+  --color-text-on-primary: #ffffff;
+
+  /* Brand */
+  --color-primary: #1b3348;
+  --color-primary-hover: #152a3c;
+  --color-primary-pressed: #0f1f2c;
+  --color-primary-muted: #e8eef3;
+  --color-focus: #3d7ea6;
+
+  /* Semantic delta */
+  --color-up: #18794a;
+  --color-up-muted: #e6f5ee;
+  --color-down: #c62828;
+  --color-down-muted: #fdecec;
+  --color-flat: #5a616c;
+
+  /* Feedback */
+  --color-warn-bg: #fbf3d9;
+  --color-warn-text: #7a6410;
+  --color-warn-border: #e6d59a;
+  --color-info-bg: #eaf0f5;
+  --color-info-text: #3f4a57;
+  --color-danger: #c62828;
+  --color-danger-bg: #fdecec;
+  --color-success: #18794a;
+
+  /* Nav */
+  --color-nav-bg: #ffffff;
+  --color-nav-inactive: #8b929e;
+  --color-nav-active: var(--color-primary);
+  --color-nav-border: var(--color-border);
+
+  /* Layout */
+  --app-max-width: 430px;
+  --space-page: 20px;
+  --nav-height: 56px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
