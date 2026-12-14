@@ -1,0 +1,51 @@
+.appbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  margin: 0 0 16px;
+}
+
+.appbar--back {
+  justify-content: flex-start;
+}
+
+.appbar__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  flex: 1;
+}
+
+.appbar--back .appbar__title {
+  text-align: center;
+  font-size: 16px;
+}
+
+.appbar__meta {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.appbar__spacer {
+  width: 48px;
+  flex-shrink: 0;
+}
+
+.appbar__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: 18px;
+  font-weight: 600;
+  padding: 0;
+  flex-shrink: 0;
+}

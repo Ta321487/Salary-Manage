@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { AppBar } from '../components/AppBar'
 import { useAppFeedback } from '../context/AppFeedback'
 import {
   archiveDownloadName,
@@ -100,10 +101,10 @@ export function SettingsPage() {
 
   return (
     <div className="settings">
-      <h1 className="page-title">设置</h1>
+      <AppBar title="设置" />
 
       <section className="settings__block">
-        <h2>归档</h2>
+        <h2 className="block-title">归档</h2>
         <button
           type="button"
           className="btn-primary settings__btn"
@@ -163,7 +164,7 @@ export function SettingsPage() {
       </section>
 
       <section className="settings__block">
-        <h2>对比模式</h2>
+        <h2 className="block-title">对比模式</h2>
         <p className="tertiary settings__disabled-note">全历史（一期）</p>
         <button type="button" className="btn-ghost settings__btn" disabled>
           仅当前项目

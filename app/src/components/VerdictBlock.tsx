@@ -1,11 +1,17 @@
 import { verdictSentence } from '../domain/compare'
 import { formatYuan } from '../domain/money'
 import type { HomeVerdict } from '../domain/types'
-import { formatYearMonthLabel } from '../domain/yearMonth'
 import './VerdictBlock.css'
 
 interface Props {
   verdict: HomeVerdict
+}
+
+function formatCauseDelta(deltaFen: number): string {
+  const abs = formatYuan(Math.abs(deltaFen))
+  if (deltaFen > 0) return `+${abs}`
+  if (deltaFen < 0) return `−${abs}`
+  return abs
 }
 
 export function VerdictBlock({ verdict }: Props) {
@@ -20,7 +26,7 @@ export function VerdictBlock({ verdict }: Props) {
 
   return (
     <section className="verdict">
-      <p className="verdict__month muted">{formatYearMonthLabel(verdict.yearMonth)}</p>
+      <p className="verdict__label">实发</p>
       <p className="verdict__net">{formatYuan(verdict.netFen)}</p>
       {verdict.compare === 'missing_previous' ? (
         <div className="info-banner">缺少上月</div>
@@ -30,17 +36,19 @@ export function VerdictBlock({ verdict }: Props) {
         </p>
       )}
       {verdict.causes.length > 0 && (
-        <ul className="verdict__causes">
-          {verdict.causes.map((c) => (
-            <li key={c.label}>
-              <span>{c.label}</span>
-              <span className={c.deltaFen >= 0 ? 'tone-up' : 'tone-down'}>
-                {c.deltaFen >= 0 ? '+' : ''}
-                {formatYuan(c.deltaFen)}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <>
+          <h2 className="block-title">主因</h2>
+          <ul className="verdict__causes">
+            {verdict.causes.map((c) => (
+              <li key={c.label}>
+                <span>{c.label}</span>
+                <span className={c.deltaFen >= 0 ? 'tone-up' : 'tone-down'}>
+                  {formatCauseDelta(c.deltaFen)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </section>
   )

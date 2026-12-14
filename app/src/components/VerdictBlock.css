@@ -1,6 +1,8 @@
-.verdict__month {
-  margin: 0 0 8px;
+.verdict__label {
+  margin: 0 0 6px;
   font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
 }
 
 .verdict__net {
@@ -12,7 +14,7 @@
 }
 
 .verdict__sentence {
-  margin: 0 0 16px;
+  margin: 0 0 20px;
   font-size: 18px;
   font-weight: 600;
 }

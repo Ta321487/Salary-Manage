@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { AppBar } from '../components/AppBar'
 import { useAppFeedback } from '../context/AppFeedback'
 import { putMonths } from '../data/db'
 import {
@@ -8,7 +9,7 @@ import {
   type ParseSuccess,
 } from '../data/parsePayslipHtml'
 import { formatYuan } from '../domain/money'
-import { formatYearMonthLabel } from '../domain/yearMonth'
+import { useMonths } from '../hooks/useMonths'
 import './ImportPage.css'
 
 type Phase =
@@ -18,14 +19,39 @@ type Phase =
   | 'preview_empty'
   | 'saving'
 
+const PREVIEW_FIELDS = [
+  '出勤工资',
+  '其它奖金补助',
+  '应发工资',
+  '本月预扣个税',
+  '实发工资',
+] as const
+
 export function ImportPage() {
   const inputRef = useRef<HTMLInputElement>(null)
   const navigate = useNavigate()
-  const { showToast, bumpData } = useAppFeedback()
+  const { showToast, bumpData, dataVersion, setHideNav } = useAppFeedback()
+  const { months } = useMonths(dataVersion)
   const [phase, setPhase] = useState<Phase>('idle')
   const [successes, setSuccesses] = useState<ParseSuccess[]>([])
   const [failures, setFailures] = useState<ParseFailure[]>([])
   const [error, setError] = useState<string | null>(null)
+
+  const inPreview =
+    phase === 'preview' || phase === 'preview_empty' || phase === 'saving'
+
+  useEffect(() => {
+    setHideNav(inPreview)
+    return () => setHideNav(false)
+  }, [inPreview, setHideNav])
+
+  function resetToIdle() {
+    if (phase === 'saving') return
+    setPhase('idle')
+    setSuccesses([])
+    setFailures([])
+    setError(null)
+  }
 
   async function handleFiles(fileList: FileList | null) {
     if (!fileList || fileList.length === 0) return
@@ -73,10 +99,70 @@ export function ImportPage() {
   }
 
   const busy = phase === 'parsing' || phase === 'saving'
+  const total = successes.length + failures.length
+  const existing = [...months].reverse().slice(0, 8)
+
+  if (inPreview) {
+    return (
+      <div className="import-page import-page--preview">
+        <AppBar title="预览" onBack={resetToIdle} />
+
+        <div className="import-page__preview">
+          {successes.map((s) => (
+            <div key={s.month.yearMonth} className="preview-card">
+              <div className="preview-card__title">{s.month.yearMonth}</div>
+              {PREVIEW_FIELDS.map((key) => {
+                const fen = s.month.fields[key]
+                if (typeof fen !== 'number') return null
+                return (
+                  <div key={key} className="preview-card__row">
+                    <span className="muted">{key}</span>
+                    <span>{formatYuan(fen)}</span>
+                  </div>
+                )
+              })}
+            </div>
+          ))}
+          {failures.map((f, i) => (
+            <div
+              key={`${f.sourceFileName ?? 'fail'}-${i}`}
+              className="preview-card preview-card--fail"
+            >
+              <div className="preview-card__title">跳过</div>
+              <div className="preview-card__reason">{f.reason}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="import-page__footer">
+          {total > 0 && (
+            <div className="import-page__sum">
+              {successes.length} / {total}
+            </div>
+          )}
+          <button
+            type="button"
+            className="btn-primary import-page__confirm"
+            disabled={successes.length === 0 || busy}
+            onClick={() => void handleConfirm()}
+          >
+            {phase === 'saving' ? (
+              <>
+                <span className="spinner" aria-hidden />
+                导入中
+              </>
+            ) : (
+              '导入'
+            )}
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="import-page">
-      <h1 className="page-title">导入</h1>
+      <AppBar title="导入" />
 
       <input
         ref={inputRef}
@@ -89,7 +175,7 @@ export function ImportPage() {
 
       <button
         type="button"
-        className="btn-primary"
+        className="btn-primary import-page__pick"
         disabled={busy}
         onClick={() => inputRef.current?.click()}
       >
@@ -105,51 +191,20 @@ export function ImportPage() {
 
       {error && <p className="error-banner import-page__gap">{error}</p>}
 
-      {(phase === 'preview' ||
-        phase === 'preview_empty' ||
-        phase === 'saving') && (
-        <div className="import-page__preview">
-          {successes.map((s) => (
-            <div key={s.month.yearMonth} className="preview-card">
-              <div className="preview-card__title">
-                {formatYearMonthLabel(s.month.yearMonth)}
-              </div>
-              <div className="preview-card__row">
-                <span className="muted">实发</span>
-                <span>{formatYuan(s.month.fields['实发工资'] ?? 0)}</span>
-              </div>
-              <div className="preview-card__row">
-                <span className="muted">应发</span>
-                <span>{formatYuan(s.month.fields['应发工资'] ?? 0)}</span>
-              </div>
-            </div>
-          ))}
-          {failures.map((f, i) => (
-            <div
-              key={`${f.sourceFileName ?? 'fail'}-${i}`}
-              className="preview-card preview-card--fail"
-            >
-              <div className="preview-card__title">{f.sourceFileName ?? '文件'}</div>
-              <div className="preview-card__reason">{f.reason}</div>
-            </div>
-          ))}
-
-          <button
-            type="button"
-            className="btn-primary import-page__confirm"
-            disabled={successes.length === 0 || busy}
-            onClick={() => void handleConfirm()}
-          >
-            {phase === 'saving' ? (
-              <>
-                <span className="spinner" aria-hidden />
-                导入中
-              </>
-            ) : (
-              `导入${successes.length > 0 ? ` ${successes.length}` : ''}`
-            )}
-          </button>
-        </div>
+      {existing.length > 0 && (
+        <section className="import-page__existing">
+          <h2 className="block-title">已导入</h2>
+          <ul>
+            {existing.map((m) => (
+              <li key={m.yearMonth}>
+                <Link to={`/month/${m.yearMonth}`}>
+                  <span>{m.yearMonth}</span>
+                  <strong>{formatYuan(m.fields['实发工资'] ?? 0)}</strong>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   )

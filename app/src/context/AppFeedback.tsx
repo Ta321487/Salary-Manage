@@ -12,6 +12,8 @@ interface AppFeedbackValue {
   showToast: (toast: ToastState) => void
   dataVersion: number
   bumpData: () => void
+  hideNav: boolean
+  setHideNav: (hide: boolean) => void
 }
 
 const AppFeedbackContext = createContext<AppFeedbackValue | null>(null)
@@ -19,6 +21,7 @@ const AppFeedbackContext = createContext<AppFeedbackValue | null>(null)
 export function AppFeedbackProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<ToastState | null>(null)
   const [dataVersion, setDataVersion] = useState(0)
+  const [hideNav, setHideNav] = useState(false)
 
   const showToast = useCallback((next: ToastState) => {
     setToast(next)
@@ -29,8 +32,8 @@ export function AppFeedbackProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ showToast, dataVersion, bumpData }),
-    [showToast, dataVersion, bumpData],
+    () => ({ showToast, dataVersion, bumpData, hideNav, setHideNav }),
+    [showToast, dataVersion, bumpData, hideNav],
   )
 
   return (

@@ -50,10 +50,11 @@ button:disabled {
     calc(var(--nav-height) + var(--safe-bottom) + 16px);
 }
 
-.page-title {
-  margin: 0 0 16px;
-  font-size: 18px;
+.block-title {
+  margin: 0 0 10px;
+  font-size: 13px;
   font-weight: 600;
+  color: var(--color-text-secondary);
 }
 
 .btn-primary {

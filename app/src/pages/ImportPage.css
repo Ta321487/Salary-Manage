@@ -1,12 +1,40 @@
+.import-page__pick {
+  width: 100%;
+  margin-top: 8px;
+}
+
 .import-page__gap {
   margin-top: 16px;
 }
 
+.import-page__existing {
+  margin-top: 28px;
+}
+
+.import-page__existing ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.import-page__existing li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.import-page__existing a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
 .import-page__preview {
-  margin-top: 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding-bottom: 88px;
 }
 
 .preview-card {
@@ -40,9 +68,32 @@
 .preview-card__reason {
   color: var(--color-danger);
   font-size: 14px;
+  text-align: right;
+}
+
+.import-page__footer {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--nav-height) + var(--safe-bottom));
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: var(--app-max-width);
+  padding: 12px var(--space-page);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  z-index: 15;
+}
+
+.import-page__sum {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+  min-width: 48px;
 }
 
 .import-page__confirm {
-  width: 100%;
-  margin-top: 4px;
+  flex: 1;
 }
