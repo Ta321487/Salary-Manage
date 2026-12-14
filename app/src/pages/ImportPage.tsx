@@ -228,25 +228,34 @@ export function ImportPage() {
   }
 
   async function handleConfirm() {
-    if (successes.length === 0) return
+    if (successes.length === 0 || phase === 'saving') return
     setPhase('saving')
-    const now = new Date().toISOString()
-    await putMonths(
-      successes.map((s) => ({
-        ...s.month,
-        updatedAt: now,
-        projectId: s.month.projectId ?? null,
-        sourceFileName: s.month.sourceFileName ?? null,
-      })),
-    )
-    const batchTotal = successes.length + failures.length
-    const msg =
-      failures.length > 0
-        ? `${successes.length} / ${batchTotal}`
-        : `${successes.length}`
-    showToast({ kind: 'success', message: `已导入 ${msg}` })
-    bumpData()
-    navigate('/')
+    const batch = successes
+    const failCount = failures.length
+    try {
+      const now = new Date().toISOString()
+      await putMonths(
+        batch.map((s) => ({
+          ...s.month,
+          updatedAt: now,
+          projectId: s.month.projectId ?? null,
+          sourceFileName: s.month.sourceFileName ?? null,
+        })),
+      )
+      const batchTotal = batch.length + failCount
+      const msg =
+        failCount > 0 ? `${batch.length} / ${batchTotal}` : `${batch.length}`
+      // 先清预览，避免 navigate 被离开确认拦住
+      setSuccesses([])
+      setFailures([])
+      setPhase('idle')
+      showToast({ kind: 'success', message: `已导入 ${msg}` })
+      bumpData()
+      navigate('/')
+    } catch {
+      setPhase('preview')
+      showToast({ kind: 'error', message: '写入失败' })
+    }
   }
 
   const busy = phase === 'parsing' || phase === 'saving' || appending

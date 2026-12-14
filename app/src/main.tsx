@@ -1,8 +1,33 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import {
+  createBrowserRouter,
+  Navigate,
+  RouterProvider,
+} from 'react-router-dom'
 import App from './App'
+import { DetailPage } from './pages/DetailPage'
+import { HomePage } from './pages/HomePage'
+import { ImportPage } from './pages/ImportPage'
+import { SettingsPage } from './pages/SettingsPage'
 import './styles/global.css'
+
+const router = createBrowserRouter(
+  [
+    {
+      path: '/',
+      element: <App />,
+      children: [
+        { index: true, element: <HomePage /> },
+        { path: 'import', element: <ImportPage /> },
+        { path: 'settings', element: <SettingsPage /> },
+        { path: 'month/:yearMonth', element: <DetailPage /> },
+        { path: '*', element: <Navigate to="/" replace /> },
+      ],
+    },
+  ],
+  { basename: import.meta.env.BASE_URL },
+)
 
 async function start() {
   // PWA 注册失败不得挡住主应用（部分壳浏览器 / 非 HTTPS 局域网）
@@ -23,9 +48,7 @@ async function start() {
 
   createRoot(root).render(
     <StrictMode>
-      <BrowserRouter basename={import.meta.env.BASE_URL}>
-        <App />
-      </BrowserRouter>
+      <RouterProvider router={router} />
     </StrictMode>,
   )
 }
