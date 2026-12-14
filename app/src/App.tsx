@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { BottomNav } from './components/BottomNav'
-import { AppFeedbackProvider } from './context/AppFeedback'
+import { AppFeedbackProvider, useAppFeedback } from './context/AppFeedback'
 import { DetailPage } from './pages/DetailPage'
 import { HomePage } from './pages/HomePage'
 import { ImportPage } from './pages/ImportPage'
@@ -8,7 +8,9 @@ import { SettingsPage } from './pages/SettingsPage'
 
 function Shell() {
   const location = useLocation()
-  const hideNav = location.pathname.startsWith('/month/')
+  const { hideNav: hideNavOverride } = useAppFeedback()
+  const hideNav =
+    hideNavOverride || location.pathname.startsWith('/month/')
 
   return (
     <div className="app-shell">

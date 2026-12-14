@@ -11,6 +11,28 @@
   margin-top: 28px;
 }
 
+.import-page__existing-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.import-page__existing-head .block-title {
+  margin: 0;
+}
+
+.import-page__text-btn {
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 4px;
+}
+
 .import-page__existing ul {
   list-style: none;
   margin: 0;
@@ -21,13 +43,77 @@
   border-top: 1px solid var(--color-border);
 }
 
-.import-page__existing a {
+.import-page__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+}
+
+.import-page__row.is-selected {
+  background: var(--color-primary-muted);
+  margin: 0 -12px;
+  padding: 0 12px;
+  border-radius: 8px;
+}
+
+.import-page__check {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1.5px solid var(--color-border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--color-primary);
+  background: var(--color-surface);
+}
+
+.import-page__row.is-selected .import-page__check {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+}
+
+.import-page__row-main {
+  flex: 1;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  min-height: 44px;
+  gap: 12px;
   font-size: 15px;
   font-variant-numeric: tabular-nums;
+}
+
+.import-page__delete {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 10px;
+  background: var(--color-danger);
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn-danger:disabled {
+  opacity: 0.4;
 }
 
 .import-page__preview {
@@ -74,11 +160,11 @@
 .import-page__footer {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--nav-height) + var(--safe-bottom));
+  bottom: 0;
   transform: translateX(-50%);
   width: 100%;
   max-width: var(--app-max-width);
-  padding: 12px var(--space-page);
+  padding: 12px var(--space-page) calc(12px + var(--safe-bottom));
   display: flex;
   align-items: center;
   gap: 12px;

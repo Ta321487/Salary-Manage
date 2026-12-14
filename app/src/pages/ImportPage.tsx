@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { AppBar } from '../components/AppBar'
 import { useAppFeedback } from '../context/AppFeedback'
-import { putMonths } from '../data/db'
+import { deleteMonths, putMonths } from '../data/db'
 import {
   parsePayslipBatch,
   type ParseFailure,
@@ -36,6 +36,9 @@ export function ImportPage() {
   const [successes, setSuccesses] = useState<ParseSuccess[]>([])
   const [failures, setFailures] = useState<ParseFailure[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [selecting, setSelecting] = useState(false)
+  const [selected, setSelected] = useState<Set<string>>(() => new Set())
+  const [deleting, setDeleting] = useState(false)
 
   const inPreview =
     phase === 'preview' || phase === 'preview_empty' || phase === 'saving'
@@ -53,9 +56,40 @@ export function ImportPage() {
     setError(null)
   }
 
+  function toggleSelect(yearMonth: string) {
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (next.has(yearMonth)) next.delete(yearMonth)
+      else next.add(yearMonth)
+      return next
+    })
+  }
+
+  function exitSelecting() {
+    setSelecting(false)
+    setSelected(new Set())
+  }
+
+  async function handleDeleteSelected() {
+    if (selected.size === 0 || deleting) return
+    setDeleting(true)
+    try {
+      const keys = [...selected]
+      await deleteMonths(keys)
+      showToast({ kind: 'success', message: `已删除 ${keys.length}` })
+      bumpData()
+      exitSelecting()
+    } catch {
+      showToast({ kind: 'error', message: '删除失败' })
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   async function handleFiles(fileList: FileList | null) {
     if (!fileList || fileList.length === 0) return
     setError(null)
+    exitSelecting()
     setPhase('parsing')
     try {
       const files = await Promise.all(
@@ -100,7 +134,7 @@ export function ImportPage() {
 
   const busy = phase === 'parsing' || phase === 'saving'
   const total = successes.length + failures.length
-  const existing = [...months].reverse().slice(0, 8)
+  const existing = [...months].reverse()
 
   if (inPreview) {
     return (
@@ -176,7 +210,7 @@ export function ImportPage() {
       <button
         type="button"
         className="btn-primary import-page__pick"
-        disabled={busy}
+        disabled={busy || selecting}
         onClick={() => inputRef.current?.click()}
       >
         {phase === 'parsing' ? (
@@ -193,17 +227,78 @@ export function ImportPage() {
 
       {existing.length > 0 && (
         <section className="import-page__existing">
-          <h2 className="block-title">已导入</h2>
+          <div className="import-page__existing-head">
+            <h2 className="block-title">已导入</h2>
+            {selecting ? (
+              <button
+                type="button"
+                className="import-page__text-btn"
+                onClick={exitSelecting}
+              >
+                完成
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="import-page__text-btn"
+                onClick={() => setSelecting(true)}
+              >
+                选择
+              </button>
+            )}
+          </div>
           <ul>
-            {existing.map((m) => (
-              <li key={m.yearMonth}>
-                <Link to={`/month/${m.yearMonth}`}>
-                  <span>{m.yearMonth}</span>
-                  <strong>{formatYuan(m.fields['实发工资'] ?? 0)}</strong>
-                </Link>
-              </li>
-            ))}
+            {existing.map((m) => {
+              const checked = selected.has(m.yearMonth)
+              return (
+                <li key={m.yearMonth}>
+                  {selecting ? (
+                    <button
+                      type="button"
+                      className={`import-page__row${checked ? ' is-selected' : ''}`}
+                      onClick={() => toggleSelect(m.yearMonth)}
+                    >
+                      <span className="import-page__check" aria-hidden>
+                        {checked ? '✓' : ''}
+                      </span>
+                      <span className="import-page__row-main">
+                        <span>{m.yearMonth}</span>
+                        <strong>{formatYuan(m.fields['实发工资'] ?? 0)}</strong>
+                      </span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="import-page__row"
+                      onClick={() => navigate(`/month/${m.yearMonth}`)}
+                    >
+                      <span className="import-page__row-main">
+                        <span>{m.yearMonth}</span>
+                        <strong>{formatYuan(m.fields['实发工资'] ?? 0)}</strong>
+                      </span>
+                    </button>
+                  )}
+                </li>
+              )
+            })}
           </ul>
+          {selecting && (
+            <button
+              type="button"
+              className="btn-danger import-page__delete"
+              disabled={selected.size === 0 || deleting}
+              onClick={() => void handleDeleteSelected()}
+            >
+              {deleting ? (
+                <>
+                  <span className="spinner" aria-hidden />
+                  删除中
+                </>
+              ) : (
+                `删除${selected.size > 0 ? ` ${selected.size}` : ''}`
+              )}
+            </button>
+          )}
         </section>
       )}
     </div>

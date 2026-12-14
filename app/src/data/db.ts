@@ -56,6 +56,14 @@ export async function putMonths(months: PayslipMonth[]): Promise<void> {
   await tx.done
 }
 
+export async function deleteMonths(yearMonths: string[]): Promise<void> {
+  if (yearMonths.length === 0) return
+  const db = await getDb()
+  const tx = db.transaction('months', 'readwrite')
+  await Promise.all(yearMonths.map((ym) => tx.store.delete(ym)))
+  await tx.done
+}
+
 export async function clearMonths(): Promise<void> {
   const db = await getDb()
   await db.clear('months')

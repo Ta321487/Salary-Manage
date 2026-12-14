@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AppBar } from '../components/AppBar'
-import { getMonth } from '../data/db'
+import { useAppFeedback } from '../context/AppFeedback'
+import { deleteMonths, getMonth } from '../data/db'
 import { compositionRows } from '../domain/causes'
 import { formatYuan } from '../domain/money'
 import type { PayslipMonth } from '../domain/types'
@@ -12,8 +13,11 @@ type Status = 'loading' | 'ready' | 'missing' | 'error'
 
 export function DetailPage() {
   const { yearMonth = '' } = useParams()
+  const navigate = useNavigate()
+  const { showToast, bumpData } = useAppFeedback()
   const [status, setStatus] = useState<Status>('loading')
   const [month, setMonth] = useState<PayslipMonth | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -36,6 +40,20 @@ export function DetailPage() {
       cancelled = true
     }
   }, [yearMonth])
+
+  async function handleDelete() {
+    if (!month || deleting) return
+    setDeleting(true)
+    try {
+      await deleteMonths([month.yearMonth])
+      showToast({ kind: 'success', message: '已删除' })
+      bumpData()
+      navigate('/')
+    } catch {
+      showToast({ kind: 'error', message: '删除失败' })
+      setDeleting(false)
+    }
+  }
 
   if (status === 'loading') {
     return (
@@ -105,6 +123,14 @@ export function DetailPage() {
       {month.remark && (
         <p className="detail__remark muted">备注：{month.remark}</p>
       )}
+      <button
+        type="button"
+        className="btn-ghost detail__delete"
+        disabled={deleting}
+        onClick={() => void handleDelete()}
+      >
+        {deleting ? '删除中' : '删除本月'}
+      </button>
     </div>
   )
 }

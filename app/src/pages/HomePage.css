@@ -26,17 +26,7 @@
   font-weight: 600;
 }
 
-.home__detail-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 20px;
-  color: var(--color-primary);
-  font-weight: 600;
-  font-size: 14px;
-}
-
-.home__detail-link::after {
-  content: '›';
-  font-size: 16px;
+.home__hint {
+  margin: 12px 0 0;
+  font-size: 12px;
 }

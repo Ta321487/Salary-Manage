@@ -76,10 +76,8 @@ export function HomePage() {
             </li>
           ))}
         </ul>
+        <p className="home__hint tertiary">管理与删除请到「导入」</p>
       </section>
-      <Link className="home__detail-link" to={`/month/${latest.yearMonth}`}>
-        明细
-      </Link>
     </div>
   )
 }
