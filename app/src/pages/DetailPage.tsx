@@ -4,6 +4,7 @@ import { AppBar } from '../components/AppBar'
 import { useAppFeedback } from '../context/AppFeedback'
 import { deleteMonths, getMonth } from '../data/db'
 import { compositionRows } from '../domain/causes'
+import { formatFieldValue } from '../domain/fieldKind'
 import { formatYuan } from '../domain/money'
 import type { PayslipMonth } from '../domain/types'
 import { GROSS_FIELD, NET_FIELD } from '../domain/types'
@@ -115,7 +116,7 @@ export function DetailPage() {
           <li key={r.label}>
             <span>{r.label}</span>
             <span className={r.fen < 0 ? 'tone-down' : undefined}>
-              {formatYuan(r.fen)}
+              {formatFieldValue(r.label, r.fen)}
             </span>
           </li>
         ))}

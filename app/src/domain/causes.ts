@@ -1,23 +1,10 @@
 import type { CauseItem, PayslipMonth } from './types'
+import { isQuantityHeader } from './fieldKind'
 
-/** Fields that are not useful as MoM attribution labels. */
-const CAUSE_SKIP = new Set([
-  '实发工资',
-  '应发工资',
-  // day / ratio style — not primary money drivers for copy
-  '应出勤天数',
-  '实际出勤天数',
-  '带薪假天数',
-  '病假天数',
-  '医疗期天数',
-  '育儿假天数',
-  '奋斗者奖A天数',
-  '奋斗者奖B天数',
-  '奋斗者奖C天数',
-  '奋斗者奖D天数',
-  '在项时长占比',
-  '月绩效系数',
-])
+/** 环比主因跳过汇总项与非金额列。 */
+function skipCauseLabel(key: string): boolean {
+  return key === '实发工资' || key === '应发工资' || isQuantityHeader(key)
+}
 
 export function compositionRows(
   fields: Record<string, number>,
@@ -36,7 +23,7 @@ function fieldDeltas(current: PayslipMonth, previous: PayslipMonth): CauseItem[]
   ])
   const items: CauseItem[] = []
   for (const key of keys) {
-    if (CAUSE_SKIP.has(key)) continue
+    if (skipCauseLabel(key)) continue
     const delta = (current.fields[key] ?? 0) - (previous.fields[key] ?? 0)
     if (delta === 0) continue
     items.push({ label: key, deltaFen: delta })
