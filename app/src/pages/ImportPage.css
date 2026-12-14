@@ -184,6 +184,17 @@
   min-width: 48px;
 }
 
+.import-page__append {
+  flex: 0 0 auto;
+  min-width: 72px;
+  padding: 0 12px;
+}
+
 .import-page__confirm {
   flex: 1;
+}
+
+.import-page__append .spinner.dark {
+  border-color: rgb(27 51 72 / 25%);
+  border-top-color: var(--color-primary);
 }

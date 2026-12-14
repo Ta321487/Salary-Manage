@@ -32,9 +32,22 @@ const PREVIEW_FIELDS = [
   '实发工资',
 ] as const
 
+function mergeSuccesses(
+  prev: ParseSuccess[],
+  next: ParseSuccess[],
+): ParseSuccess[] {
+  const map = new Map<string, ParseSuccess>()
+  for (const s of prev) map.set(s.month.yearMonth, s)
+  for (const s of next) map.set(s.month.yearMonth, s) // 同月后追加覆盖
+  return [...map.values()].sort((a, b) =>
+    b.month.yearMonth.localeCompare(a.month.yearMonth),
+  )
+}
+
 export function ImportPage() {
   const inputRef = useRef<HTMLInputElement>(null)
   const folderRef = useRef<HTMLInputElement>(null)
+  const appendRef = useRef(false)
   const navigate = useNavigate()
   const { showToast, bumpData, dataVersion, setHideNav } = useAppFeedback()
   const { months } = useMonths(dataVersion)
@@ -46,9 +59,13 @@ export function ImportPage() {
   const [selected, setSelected] = useState<Set<string>>(() => new Set())
   const [deleting, setDeleting] = useState(false)
   const [folderApi, setFolderApi] = useState(false)
+  const [appending, setAppending] = useState(false)
 
   const inPreview =
-    phase === 'preview' || phase === 'preview_empty' || phase === 'saving'
+    phase === 'preview' ||
+    phase === 'preview_empty' ||
+    phase === 'saving' ||
+    appending
 
   useEffect(() => {
     setHideNav(inPreview)
@@ -64,7 +81,8 @@ export function ImportPage() {
   }, [])
 
   function resetToIdle() {
-    if (phase === 'saving') return
+    if (phase === 'saving' || appending) return
+    appendRef.current = false
     setPhase('idle')
     setSuccesses([])
     setFailures([])
@@ -101,14 +119,15 @@ export function ImportPage() {
     }
   }
 
-  async function ingestHtmlFiles(htmlFiles: File[]) {
+  async function ingestHtmlFiles(htmlFiles: File[], append: boolean) {
     if (htmlFiles.length === 0) {
       setError('未找到 HTML')
       return
     }
     setError(null)
     exitSelecting()
-    setPhase('parsing')
+    if (append) setAppending(true)
+    else setPhase('parsing')
     try {
       const files = await Promise.all(
         htmlFiles.map(async (f) => ({
@@ -117,33 +136,53 @@ export function ImportPage() {
         })),
       )
       const { successes: ok, failures: bad } = parsePayslipBatch(files)
-      setSuccesses(ok)
-      setFailures(bad)
-      setPhase(ok.length === 0 ? 'preview_empty' : 'preview')
+      if (append) {
+        const nextSuccesses = mergeSuccesses(successes, ok)
+        setSuccesses(nextSuccesses)
+        setFailures((prev) => [...prev, ...bad])
+        setPhase(nextSuccesses.length === 0 ? 'preview_empty' : 'preview')
+      } else {
+        setSuccesses(ok)
+        setFailures(bad)
+        setPhase(ok.length === 0 ? 'preview_empty' : 'preview')
+      }
     } catch {
-      setPhase('idle')
+      if (!append) setPhase('idle')
       setError('无法读取文件')
     } finally {
+      setAppending(false)
+      appendRef.current = false
       if (inputRef.current) inputRef.current.value = ''
       if (folderRef.current) folderRef.current.value = ''
     }
   }
 
   async function handleFiles(fileList: FileList | null) {
-    await ingestHtmlFiles(filesFromList(fileList))
+    const append = appendRef.current
+    await ingestHtmlFiles(filesFromList(fileList), append)
   }
 
-  async function handlePickFolder() {
+  function openAppendFiles() {
+    if (busy) return
+    appendRef.current = true
+    inputRef.current?.click()
+  }
+
+  async function handlePickFolder(append: boolean) {
     if (busy || selecting) return
     setError(null)
+    appendRef.current = append
     if (canShowDirectoryPicker()) {
       try {
         const files = await pickHtmlViaDirectoryPicker()
-        if (files == null) return
-        await ingestHtmlFiles(files)
+        if (files == null) {
+          appendRef.current = false
+          return
+        }
+        await ingestHtmlFiles(files, append)
         return
       } catch {
-        // fall through to <input webkitdirectory>
+        // fall through
       }
     }
     folderRef.current?.click()
@@ -161,23 +200,44 @@ export function ImportPage() {
         sourceFileName: s.month.sourceFileName ?? null,
       })),
     )
-    const total = successes.length + failures.length
+    const batchTotal = successes.length + failures.length
     const msg =
       failures.length > 0
-        ? `${successes.length} / ${total}`
+        ? `${successes.length} / ${batchTotal}`
         : `${successes.length}`
     showToast({ kind: 'success', message: `已导入 ${msg}` })
     bumpData()
     navigate('/')
   }
 
-  const busy = phase === 'parsing' || phase === 'saving'
+  const busy = phase === 'parsing' || phase === 'saving' || appending
   const total = successes.length + failures.length
   const existing = [...months].reverse()
+
+  const fileInputs = (
+    <>
+      <input
+        ref={inputRef}
+        type="file"
+        accept=".html,text/html"
+        multiple
+        hidden
+        onChange={(e) => void handleFiles(e.target.files)}
+      />
+      <input
+        ref={folderRef}
+        type="file"
+        multiple
+        hidden
+        onChange={(e) => void handleFiles(e.target.files)}
+      />
+    </>
+  )
 
   if (inPreview) {
     return (
       <div className="import-page import-page--preview">
+        {fileInputs}
         <AppBar title="预览" onBack={resetToIdle} />
 
         <div className="import-page__preview">
@@ -205,6 +265,7 @@ export function ImportPage() {
               <div className="preview-card__reason">{f.reason}</div>
             </div>
           ))}
+          {error && <p className="error-banner">{error}</p>}
         </div>
 
         <div className="import-page__footer">
@@ -213,6 +274,21 @@ export function ImportPage() {
               {successes.length} / {total}
             </div>
           )}
+          <button
+            type="button"
+            className="btn-ghost import-page__append"
+            disabled={busy}
+            onClick={openAppendFiles}
+          >
+            {appending ? (
+              <>
+                <span className="spinner dark" aria-hidden />
+                解析中
+              </>
+            ) : (
+              '追加'
+            )}
+          </button>
           <button
             type="button"
             className="btn-primary import-page__confirm"
@@ -235,29 +311,17 @@ export function ImportPage() {
 
   return (
     <div className="import-page">
+      {fileInputs}
       <AppBar title="导入" />
-
-      <input
-        ref={inputRef}
-        type="file"
-        accept=".html,text/html"
-        multiple
-        hidden
-        onChange={(e) => void handleFiles(e.target.files)}
-      />
-      <input
-        ref={folderRef}
-        type="file"
-        multiple
-        hidden
-        onChange={(e) => void handleFiles(e.target.files)}
-      />
 
       <button
         type="button"
         className="btn-primary import-page__pick"
         disabled={busy || selecting}
-        onClick={() => inputRef.current?.click()}
+        onClick={() => {
+          appendRef.current = false
+          inputRef.current?.click()
+        }}
       >
         {phase === 'parsing' ? (
           <>
@@ -273,7 +337,7 @@ export function ImportPage() {
           type="button"
           className="btn-ghost import-page__pick"
           disabled={busy || selecting}
-          onClick={() => void handlePickFolder()}
+          onClick={() => void handlePickFolder(false)}
         >
           选择文件夹
         </button>
