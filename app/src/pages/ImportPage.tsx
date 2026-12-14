@@ -310,6 +310,9 @@ export function ImportPage() {
               className="preview-card preview-card--fail"
             >
               <div className="preview-card__title">跳过</div>
+              {f.sourceFileName && (
+                <div className="preview-card__file muted">{f.sourceFileName}</div>
+              )}
               <div className="preview-card__reason">{f.reason}</div>
             </div>
           ))}

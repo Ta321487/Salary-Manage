@@ -1,7 +1,10 @@
 import type { YearMonth } from './types'
 
 export function parseYearMonthLabel(text: string): YearMonth | null {
-  const m = text.match(/(\d{4})年(\d{1,2})月份/)
+  // 常规：「2026年2月份工资单」；偶发通知标题只有「2026年2月」无「份」
+  const m =
+    text.match(/(\d{4})年(\d{1,2})月份/) ??
+    text.match(/(\d{4})年(\d{1,2})月/)
   if (!m) return null
   const year = m[1]
   const month = Number(m[2])

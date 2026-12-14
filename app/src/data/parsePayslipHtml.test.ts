@@ -54,4 +54,16 @@ describe('parsePayslipHtml', () => {
     expect(successes).toHaveLength(2)
     expect(failures).toHaveLength(1)
   })
+
+  it('T-P06: notice-style title without 月份 still parses', () => {
+    const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>关于2026年2月工资核算逻辑变更的重要说明</title></head>
+<body><span>关于2026年2月工资核算逻辑变更的重要说明</span>
+<table><tr><th>应发工资</th><th>实发工资</th><th>备注</th></tr>
+<tr><td>3100</td><td>2640</td><td></td></tr></table></body></html>`
+    const r = parsePayslipHtml(html, 'notice.html')
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    expect(r.month.yearMonth).toBe('2026-02')
+    expect(r.month.fields['实发工资']).toBe(264000)
+  })
 })

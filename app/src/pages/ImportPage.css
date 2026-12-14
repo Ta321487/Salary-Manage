@@ -161,6 +161,12 @@
   margin-top: 4px;
 }
 
+.preview-card__file {
+  font-size: 12px;
+  margin-bottom: 4px;
+  word-break: break-all;
+}
+
 .preview-card__reason {
   color: var(--color-danger);
   font-size: 14px;
