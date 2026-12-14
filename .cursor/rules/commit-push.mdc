@@ -1,0 +1,27 @@
+---
+description: 用户说提交/推送时按产品规范执行（见 docs/COMMIT.md）
+alwaysApply: true
+---
+
+# 提交与推送（产品规范）
+
+用户说「提交」「推送」「提交并推送」或同类表述时，**必须**按 `docs/COMMIT.md` 执行，不必再确认风格。
+
+## 必做
+
+1. `git status` / `git diff` / 近期 `git log`，确认暂存范围。
+2. **永不** `git add`：`中软工资条/`、真实归档 JSON、含身份信息的夹具。
+3. 说明写 **why / 产品结果**，少堆文件清单；格式：
+
+```
+<类型>: <短句（产品结果）>
+
+<可选 1–3 行：对应文档/故事/决策>
+```
+
+类型：`docs` | `feat` | `fix` | `chore` | `test` | `refactor`  
+文档与代码意图不同则 **分开提交**。
+
+4. 推送前再扫 `git status`，确认无工资条路径。
+5. 远程默认：`origin` → `git@github.com:Ta321487/Salary-Manage.git`，分支 `main`；需要时 `git push -u origin HEAD`。
+6. 未明确要求时不要擅自 commit；一旦要求提交/推送，按本规范直接做完。
