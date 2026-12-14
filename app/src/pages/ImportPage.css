@@ -3,6 +3,10 @@
   margin-top: 8px;
 }
 
+.import-page__pick + .import-page__pick {
+  margin-top: 10px;
+}
+
 .import-page__gap {
   margin-top: 16px;
 }

@@ -4,6 +4,11 @@ import { AppBar } from '../components/AppBar'
 import { useAppFeedback } from '../context/AppFeedback'
 import { deleteMonths, putMonths } from '../data/db'
 import {
+  canShowDirectoryPicker,
+  filesFromList,
+  pickHtmlViaDirectoryPicker,
+} from '../data/pickHtmlFiles'
+import {
   parsePayslipBatch,
   type ParseFailure,
   type ParseSuccess,
@@ -29,6 +34,7 @@ const PREVIEW_FIELDS = [
 
 export function ImportPage() {
   const inputRef = useRef<HTMLInputElement>(null)
+  const folderRef = useRef<HTMLInputElement>(null)
   const navigate = useNavigate()
   const { showToast, bumpData, dataVersion, setHideNav } = useAppFeedback()
   const { months } = useMonths(dataVersion)
@@ -39,6 +45,7 @@ export function ImportPage() {
   const [selecting, setSelecting] = useState(false)
   const [selected, setSelected] = useState<Set<string>>(() => new Set())
   const [deleting, setDeleting] = useState(false)
+  const [folderApi, setFolderApi] = useState(false)
 
   const inPreview =
     phase === 'preview' || phase === 'preview_empty' || phase === 'saving'
@@ -47,6 +54,14 @@ export function ImportPage() {
     setHideNav(inPreview)
     return () => setHideNav(false)
   }, [inPreview, setHideNav])
+
+  useEffect(() => {
+    const el = folderRef.current
+    if (!el) return
+    el.setAttribute('webkitdirectory', '')
+    el.setAttribute('directory', '')
+    setFolderApi(canShowDirectoryPicker() || 'webkitdirectory' in el)
+  }, [])
 
   function resetToIdle() {
     if (phase === 'saving') return
@@ -86,14 +101,17 @@ export function ImportPage() {
     }
   }
 
-  async function handleFiles(fileList: FileList | null) {
-    if (!fileList || fileList.length === 0) return
+  async function ingestHtmlFiles(htmlFiles: File[]) {
+    if (htmlFiles.length === 0) {
+      setError('未找到 HTML')
+      return
+    }
     setError(null)
     exitSelecting()
     setPhase('parsing')
     try {
       const files = await Promise.all(
-        Array.from(fileList).map(async (f) => ({
+        htmlFiles.map(async (f) => ({
           name: f.name,
           html: await f.text(),
         })),
@@ -107,7 +125,28 @@ export function ImportPage() {
       setError('无法读取文件')
     } finally {
       if (inputRef.current) inputRef.current.value = ''
+      if (folderRef.current) folderRef.current.value = ''
     }
+  }
+
+  async function handleFiles(fileList: FileList | null) {
+    await ingestHtmlFiles(filesFromList(fileList))
+  }
+
+  async function handlePickFolder() {
+    if (busy || selecting) return
+    setError(null)
+    if (canShowDirectoryPicker()) {
+      try {
+        const files = await pickHtmlViaDirectoryPicker()
+        if (files == null) return
+        await ingestHtmlFiles(files)
+        return
+      } catch {
+        // fall through to <input webkitdirectory>
+      }
+    }
+    folderRef.current?.click()
   }
 
   async function handleConfirm() {
@@ -206,6 +245,13 @@ export function ImportPage() {
         hidden
         onChange={(e) => void handleFiles(e.target.files)}
       />
+      <input
+        ref={folderRef}
+        type="file"
+        multiple
+        hidden
+        onChange={(e) => void handleFiles(e.target.files)}
+      />
 
       <button
         type="button"
@@ -222,6 +268,16 @@ export function ImportPage() {
           '选择文件'
         )}
       </button>
+      {folderApi && (
+        <button
+          type="button"
+          className="btn-ghost import-page__pick"
+          disabled={busy || selecting}
+          onClick={() => void handlePickFolder()}
+        >
+          选择文件夹
+        </button>
+      )}
 
       {error && <p className="error-banner import-page__gap">{error}</p>}
 
