@@ -3,7 +3,10 @@ export function isHtmlFile(file: File): boolean {
   return (
     name.endsWith('.html') ||
     name.endsWith('.htm') ||
-    file.type === 'text/html'
+    file.type === 'text/html' ||
+    file.type === 'text/htm' ||
+    // 部分国产浏览器 type 为空，只认扩展名
+    (file.type === '' && /\.html?$/i.test(file.name))
   )
 }
 
@@ -35,6 +38,36 @@ async function collectHtmlFromDir(dir: DirHandle): Promise<File[]> {
 
 export function canShowDirectoryPicker(): boolean {
   return typeof window !== 'undefined' && 'showDirectoryPicker' in window
+}
+
+/** 已知文件夹选择不可靠 / 假支持的 UA（Android 国产壳为主） */
+export function isUnreliableFolderUa(ua: string): boolean {
+  return /MiuiBrowser|XiaoMi\/|MQQBrowser|UCBrowser|HuaweiBrowser|HUAWEI|VivoBrowser|HeyTap|OppoBrowser|SamsungBrowser|QihooBrowser|SogouMobileBrowser|Baidu|NewsArticle|MicroMessenger|QQ\//i.test(
+    ua,
+  )
+}
+
+/**
+ * 是否展示「选择文件夹」。
+ * - 有 showDirectoryPicker：可展示（失败时再降级文案）
+ * - Android 无该 API：不展示（含小米等假 webkitdirectory）
+ * - 桌面：webkitdirectory 可用
+ */
+export function supportsFolderPickUi(
+  ua: string = typeof navigator !== 'undefined' ? navigator.userAgent : '',
+): boolean {
+  if (typeof window === 'undefined') return false
+  if (canShowDirectoryPicker()) {
+    // 部分壳浏览器也挂了 API 名但不工作 → 仍展示，点击失败有短错误
+    // 小米等若同时带 MiuiBrowser，宁可隐藏，避免「点了没反应」
+    if (isUnreliableFolderUa(ua)) return false
+    return true
+  }
+  if (/Android/i.test(ua)) return false
+  if (typeof document === 'undefined') return false
+  const input = document.createElement('input')
+  input.type = 'file'
+  return 'webkitdirectory' in input
 }
 
 /**

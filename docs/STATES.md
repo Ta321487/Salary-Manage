@@ -47,9 +47,10 @@ idle（有内容 / 空）
 
 | 状态 ID | 条件 | 表现 |
 |---------|------|------|
-| Import-Idle | 未选文件 | 「选择文件」；可有已导入列表 |
+| Import-Idle | 未选文件 | 「选择文件」（主路径，全浏览器）；有能力时才出「选择文件夹」 |
 | Import-Parsing | 正在解析多选文件 | 按钮进入 loading / 文案换「解析中」；禁止连点 |
-| Import-Preview | 解析完成 | 预览列表（成功卡 + 失败卡） |
+| Import-Preview | 解析完成 | 预览列表；底栏「追加」+「导入」（手机不能批量选时靠追加） |
+| Import-FolderUnsupported | 点文件夹但当前壳不支持 | 短错误「请用选择文件」；不白屏、不无响应 |
 | Import-PreviewEmpty | 全失败 | 只失败卡 + 不能点「导入」或点了无效 |
 | Import-Saving | 写入 IDB | 底栏按钮 loading |
 | Import-Done | 写入完成 | Toast：`n` 或 `n / m` → 回首页 |

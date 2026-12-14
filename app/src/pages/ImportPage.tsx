@@ -7,6 +7,7 @@ import {
   canShowDirectoryPicker,
   filesFromList,
   pickHtmlViaDirectoryPicker,
+  supportsFolderPickUi,
 } from '../data/pickHtmlFiles'
 import {
   parsePayslipBatch,
@@ -77,7 +78,7 @@ export function ImportPage() {
     if (!el) return
     el.setAttribute('webkitdirectory', '')
     el.setAttribute('directory', '')
-    setFolderApi(canShowDirectoryPicker() || 'webkitdirectory' in el)
+    setFolderApi(supportsFolderPickUi())
   }, [])
 
   function resetToIdle() {
@@ -172,6 +173,11 @@ export function ImportPage() {
     if (busy || selecting) return
     setError(null)
     appendRef.current = append
+    if (!folderApi) {
+      appendRef.current = false
+      setError('请用选择文件')
+      return
+    }
     if (canShowDirectoryPicker()) {
       try {
         const files = await pickHtmlViaDirectoryPicker()
@@ -182,9 +188,13 @@ export function ImportPage() {
         await ingestHtmlFiles(files, append)
         return
       } catch {
-        // fall through
+        appendRef.current = false
+        setError('请用选择文件')
+        showToast({ kind: 'error', message: '请用选择文件' })
+        return
       }
     }
+    // 桌面 Safari 等：webkitdirectory
     folderRef.current?.click()
   }
 
@@ -219,7 +229,7 @@ export function ImportPage() {
       <input
         ref={inputRef}
         type="file"
-        accept=".html,text/html"
+        accept=".html,.htm,text/html"
         multiple
         hidden
         onChange={(e) => void handleFiles(e.target.files)}
@@ -320,6 +330,7 @@ export function ImportPage() {
         disabled={busy || selecting}
         onClick={() => {
           appendRef.current = false
+          setError(null)
           inputRef.current?.click()
         }}
       >
@@ -332,7 +343,7 @@ export function ImportPage() {
           '选择文件'
         )}
       </button>
-      {folderApi && (
+      {folderApi ? (
         <button
           type="button"
           className="btn-ghost import-page__pick"
@@ -341,6 +352,10 @@ export function ImportPage() {
         >
           选择文件夹
         </button>
+      ) : (
+        <p className="import-page__hint tertiary">
+          一次选一份也可，预览里可追加
+        </p>
       )}
 
       {error && <p className="error-banner import-page__gap">{error}</p>}
