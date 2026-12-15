@@ -1,7 +1,8 @@
 # 数据模型（第一期定稿）
 
 > 对齐：`ARCHIVE.md`、`TECH.md`、解析白名单  
-> 更新：2026-12-15（结构断点不依赖 projectId）  
+> 更新：2026-12-15（SegmentSummary / 结构段摘要）  
+
 
 > 金额一律 **分（整数）**；界面再格式化为元。
 
@@ -27,6 +28,8 @@
 
 **结构变化（二期）**：由 Domain 根据相邻月 `fields` / `nightShiftFen` **计算**，不单独落库；不依赖 `projectId`。
 
+**结构段（二期补强）**：同一套相邻月规则，把升序月份切成连续段；段 = 计件下**可比钱**的窗口。段摘要用各月 `实发工资` 的**中位数**（分）。出勤等数量字段仅可作对照展示，**不**参与编造效率。不落库。
+
 ### HomeVerdict（首页展示用，Domain 产出）
 
 | 字段 | 说明 |
@@ -37,6 +40,20 @@
 | `deltaFen` | 有环比时的差额（本月 − 上月）；缺上月为 `null` |
 | `causes` | 最多 2 条 `{ label, deltaFen }`；label 优先原表头或「夜班补助」 |
 | `structureChanged` | 二期：与上月相比是否跨结构断点（缺上月为 `false`） |
+| `segment` | 二期补强：`SegmentSummary \| null`（数据不足可为 `null`） |
+
+### SegmentSummary（Domain 产出，不落库）
+
+| 字段 | 说明 |
+|------|------|
+| `startMonth` / `endMonth` | 当前段起止 `YYYY-MM` |
+| `monthCount` | 段内**有数据**的月数 |
+| `medianNetFen` | 当前段实发中位数（分） |
+| `prevMedianNetFen` | 上一段中位数；无上一段为 `null` |
+| `vsPrev` | `'up' \| 'down' \| 'flat' \| null`（无上一段为 `null`；持平阈值可与环比共用或略宽） |
+| `vsPrevDeltaFen` | 当前段中位 − 上一段中位；无上一段为 `null` |
+| `outlier` | 弱：`'high' \| 'low' \| null`（本月相对本段中位） |
+| `attendanceDaysScaled` | 弱：本月 `实际出勤天数` 的 ×100 整数；无则 `null`（仅对照，不算效率） |
 
 ### ArchiveFile（version = 1）
 
