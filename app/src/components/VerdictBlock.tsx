@@ -35,6 +35,11 @@ export function VerdictBlock({ verdict }: Props) {
           {verdictSentence(verdict)}
         </p>
       )}
+      {verdict.structureChanged && (
+        <div className="warn-banner" role="status">
+          结构有变化
+        </div>
+      )}
       {verdict.causes.length > 0 && (
         <>
           <h2 className="block-title">主因</h2>

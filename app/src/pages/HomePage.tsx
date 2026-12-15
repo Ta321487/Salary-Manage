@@ -4,6 +4,7 @@ import { VerdictBlock } from '../components/VerdictBlock'
 import { useAppFeedback } from '../context/AppFeedback'
 import { buildHomeVerdict } from '../domain/compare'
 import { formatYuan } from '../domain/money'
+import { buildRecentRows } from '../domain/recentRows'
 import { previousYearMonth } from '../domain/yearMonth'
 import { useMonths } from '../hooks/useMonths'
 import './HomePage.css'
@@ -56,7 +57,7 @@ export function HomePage() {
   const prevYm = previousYearMonth(latest.yearMonth)
   const previous = months.find((m) => m.yearMonth === prevYm) ?? null
   const verdict = buildHomeVerdict(latest, previous)
-  const recent = [...months].reverse().slice(0, 6)
+  const recent = buildRecentRows(months, 6, 12)
 
   return (
     <div className="home">
@@ -65,16 +66,23 @@ export function HomePage() {
       <section className="home__recent">
         <h2 className="block-title">近月</h2>
         <ul>
-          {recent.map((m) => (
-            <li key={m.yearMonth}>
-              <Link to={`/month/${m.yearMonth}`}>
-                <span>{m.yearMonth}</span>
-                <span className="home__recent-amt">
-                  {formatYuan(m.fields['实发工资'] ?? 0)}
-                </span>
-              </Link>
-            </li>
-          ))}
+          {recent.map((row) =>
+            row.kind === 'gap' ? (
+              <li key={`gap-${row.yearMonth}`} className="home__recent-gap">
+                <span>{row.yearMonth}</span>
+                <span className="tertiary">缺月</span>
+              </li>
+            ) : (
+              <li key={row.yearMonth}>
+                <Link to={`/month/${row.yearMonth}`}>
+                  <span>{row.yearMonth}</span>
+                  <span className="home__recent-amt">
+                    {formatYuan(row.month.fields['实发工资'] ?? 0)}
+                  </span>
+                </Link>
+              </li>
+            ),
+          )}
         </ul>
         <p className="home__hint tertiary">管理与删除请到「导入」</p>
       </section>

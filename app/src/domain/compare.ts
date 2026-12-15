@@ -8,6 +8,7 @@ import {
 } from './types'
 import { previousYearMonth } from './yearMonth'
 import { topCauses } from './causes'
+import { detectStructureChange } from './structure'
 
 export function getNetFen(month: PayslipMonth): number | null {
   const v = month.fields[NET_FIELD]
@@ -37,6 +38,7 @@ export function buildHomeVerdict(
       compare: 'missing_previous',
       deltaFen: null,
       causes: [],
+      structureChanged: false,
     }
   }
 
@@ -48,12 +50,14 @@ export function buildHomeVerdict(
       compare: 'missing_previous',
       deltaFen: null,
       causes: [],
+      structureChanged: false,
     }
   }
 
   const deltaFen = netFen - prevNet
   const compare = classifyDelta(deltaFen)
   const causes = topCauses(current, prev, 2)
+  const structureChanged = detectStructureChange(current, prev).changed
 
   return {
     yearMonth: current.yearMonth,
@@ -61,6 +65,7 @@ export function buildHomeVerdict(
     compare,
     deltaFen,
     causes,
+    structureChanged,
   }
 }
 

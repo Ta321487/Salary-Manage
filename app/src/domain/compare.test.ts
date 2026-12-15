@@ -55,4 +55,12 @@ describe('domain compare', () => {
     expect(v!.netFen).toBe(264000)
     expect(v!.deltaFen).toBe(-6954)
   })
+
+  it('T-D05: night-shift break sets structureChanged', () => {
+    const prev = month('2026-07', 300000, {}, { nightShiftFen: 98500 })
+    const cur = month('2026-08', 250000, {}, { nightShiftFen: 0 })
+    const v = buildHomeVerdict(cur, prev)
+    expect(v!.compare).not.toBe('missing_previous')
+    expect(v!.structureChanged).toBe(true)
+  })
 })

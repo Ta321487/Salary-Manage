@@ -23,6 +23,8 @@ export interface HomeVerdict {
   compare: CompareKind
   deltaFen: number | null
   causes: CauseItem[]
+  /** 二期：与上月相比结构有变化（缺上月时为 false） */
+  structureChanged: boolean
 }
 
 export interface ArchiveMonth {

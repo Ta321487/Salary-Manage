@@ -36,6 +36,7 @@
 | `compare` | `'up' \| 'down' \| 'flat' \| 'missing_previous'` |
 | `deltaFen` | 有环比时的差额（本月 − 上月）；缺上月为 `null` |
 | `causes` | 最多 2 条 `{ label, deltaFen }`；label 优先原表头或「夜班补助」 |
+| `structureChanged` | 二期：与上月相比是否跨结构断点（缺上月为 `false`） |
 
 ### ArchiveFile（version = 1）
 

@@ -26,6 +26,16 @@
   font-weight: 600;
 }
 
+.home__recent-gap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+}
+
 .home__hint {
   margin: 12px 0 0;
   font-size: 12px;
