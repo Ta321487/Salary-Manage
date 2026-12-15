@@ -58,6 +58,22 @@ button:disabled {
     calc(var(--nav-height) + var(--safe-bottom) + 16px);
 }
 
+/* 文件 input：勿用 HTML hidden（国产壳常让程序化 click 失效）；用定位藏起，靠 label[htmlFor] 打开 */
+.sr-only {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  opacity: 0;
+  border: 0;
+  pointer-events: none;
+}
+
 .block-title {
   margin: 0 0 10px;
   font-size: 13px;

@@ -46,9 +46,11 @@ function mergeSuccesses(
 }
 
 export function ImportPage() {
-  const inputRef = useRef<HTMLInputElement>(null)
+  const pickRef = useRef<HTMLInputElement>(null)
+  const appendInputRef = useRef<HTMLInputElement>(null)
   const folderRef = useRef<HTMLInputElement>(null)
-  const appendRef = useRef(false)
+  /** 仅文件夹路径还用 ref 标记是否追加 */
+  const folderAppendRef = useRef(false)
   const navigate = useNavigate()
   const { showToast, bumpData, dataVersion, setHideNav } = useAppFeedback()
   const { months } = useMonths(dataVersion)
@@ -106,7 +108,7 @@ export function ImportPage() {
   }, [blocker])
 
   function clearPreview() {
-    appendRef.current = false
+    folderAppendRef.current = false
     setPhase('idle')
     setSuccesses([])
     setFailures([])
@@ -181,29 +183,32 @@ export function ImportPage() {
       setError('无法读取文件')
     } finally {
       setAppending(false)
-      appendRef.current = false
-      if (inputRef.current) inputRef.current.value = ''
+      folderAppendRef.current = false
+      if (pickRef.current) pickRef.current.value = ''
+      if (appendInputRef.current) appendInputRef.current.value = ''
       if (folderRef.current) folderRef.current.value = ''
     }
   }
 
-  async function handleFiles(fileList: FileList | null) {
-    const append = appendRef.current
-    await ingestHtmlFiles(filesFromList(fileList), append)
+  async function handlePickFiles(fileList: FileList | null) {
+    await ingestHtmlFiles(filesFromList(fileList), false)
   }
 
-  function openAppendFiles() {
-    if (busy) return
-    appendRef.current = true
-    inputRef.current?.click()
+  async function handleAppendFiles(fileList: FileList | null) {
+    await ingestHtmlFiles(filesFromList(fileList), true)
+  }
+
+  async function handleFolderFiles(fileList: FileList | null) {
+    const append = folderAppendRef.current
+    await ingestHtmlFiles(filesFromList(fileList), append)
   }
 
   async function handlePickFolder(append: boolean) {
     if (busy || selecting) return
     setError(null)
-    appendRef.current = append
+    folderAppendRef.current = append
     if (!folderApi) {
-      appendRef.current = false
+      folderAppendRef.current = false
       setError('请用选择文件')
       return
     }
@@ -211,13 +216,13 @@ export function ImportPage() {
       try {
         const files = await pickHtmlViaDirectoryPicker()
         if (files == null) {
-          appendRef.current = false
+          folderAppendRef.current = false
           return
         }
         await ingestHtmlFiles(files, append)
         return
       } catch {
-        appendRef.current = false
+        folderAppendRef.current = false
         setError('请用选择文件')
         showToast({ kind: 'error', message: '请用选择文件' })
         return
@@ -262,22 +267,37 @@ export function ImportPage() {
   const total = successes.length + failures.length
   const existing = [...months].reverse()
 
+  // 始终挂载：label 点选（勿 hidden+程序化 click，国产壳常无响应）
+  // 不设 accept：部分壳会筛空列表；由 isHtmlFile 过滤
   const fileInputs = (
     <>
       <input
-        ref={inputRef}
+        ref={pickRef}
+        id="import-pick-files"
         type="file"
-        accept=".html,.htm,text/html"
         multiple
-        hidden
-        onChange={(e) => void handleFiles(e.target.files)}
+        className="sr-only"
+        tabIndex={-1}
+        disabled={busy || selecting}
+        onChange={(e) => void handlePickFiles(e.target.files)}
+      />
+      <input
+        ref={appendInputRef}
+        id="import-append-files"
+        type="file"
+        multiple
+        className="sr-only"
+        tabIndex={-1}
+        disabled={busy}
+        onChange={(e) => void handleAppendFiles(e.target.files)}
       />
       <input
         ref={folderRef}
         type="file"
         multiple
-        hidden
-        onChange={(e) => void handleFiles(e.target.files)}
+        className="sr-only"
+        tabIndex={-1}
+        onChange={(e) => void handleFolderFiles(e.target.files)}
       />
     </>
   )
@@ -325,11 +345,13 @@ export function ImportPage() {
               {successes.length} / {total}
             </div>
           )}
-          <button
-            type="button"
-            className="btn-ghost import-page__append"
-            disabled={busy}
-            onClick={openAppendFiles}
+          <label
+            htmlFor="import-append-files"
+            className={`btn-ghost import-page__append${busy ? ' is-disabled' : ''}`}
+            aria-disabled={busy}
+            onClick={(e) => {
+              if (busy) e.preventDefault()
+            }}
           >
             {appending ? (
               <>
@@ -339,7 +361,7 @@ export function ImportPage() {
             ) : (
               '追加'
             )}
-          </button>
+          </label>
           <button
             type="button"
             className="btn-primary import-page__confirm"
@@ -365,14 +387,16 @@ export function ImportPage() {
       {fileInputs}
       <AppBar title="导入" />
 
-      <button
-        type="button"
-        className="btn-primary import-page__pick"
-        disabled={busy || selecting}
-        onClick={() => {
-          appendRef.current = false
+      <label
+        htmlFor="import-pick-files"
+        className={`btn-primary import-page__pick${busy || selecting ? ' is-disabled' : ''}`}
+        aria-disabled={busy || selecting}
+        onClick={(e) => {
+          if (busy || selecting) {
+            e.preventDefault()
+            return
+          }
           setError(null)
-          inputRef.current?.click()
         }}
       >
         {phase === 'parsing' ? (
@@ -383,7 +407,7 @@ export function ImportPage() {
         ) : (
           '选择文件'
         )}
-      </button>
+      </label>
       {folderApi ? (
         <button
           type="button"

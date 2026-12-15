@@ -1,12 +1,11 @@
 export function isHtmlFile(file: File): boolean {
   const name = file.name.toLowerCase()
+  // 扩展名优先（国产壳常给空 type / octet-stream）
+  if (/\.html?$/i.test(name)) return true
   return (
-    name.endsWith('.html') ||
-    name.endsWith('.htm') ||
     file.type === 'text/html' ||
     file.type === 'text/htm' ||
-    // 部分国产浏览器 type 为空，只认扩展名
-    (file.type === '' && /\.html?$/i.test(file.name))
+    file.type === 'application/xhtml+xml'
   )
 }
 
