@@ -9,6 +9,7 @@ import {
 import { previousYearMonth } from './yearMonth'
 import { topCauses } from './causes'
 import { detectStructureChange } from './structure'
+import { buildSegmentSummary } from './segments'
 
 export function getNetFen(month: PayslipMonth): number | null {
   const v = month.fields[NET_FIELD]
@@ -23,9 +24,18 @@ export function classifyDelta(deltaFen: number): Exclude<CompareKind, 'missing_p
 export function buildHomeVerdict(
   current: PayslipMonth,
   previous: PayslipMonth | null | undefined,
+  historyAsc: PayslipMonth[] = [],
 ): HomeVerdict | null {
   const netFen = getNetFen(current)
   if (netFen == null) return null
+
+  const history =
+    historyAsc.length > 0
+      ? historyAsc
+      : previous
+        ? [previous, current]
+        : [current]
+  const segment = buildSegmentSummary(history, current)
 
   const expectedPrev = previousYearMonth(current.yearMonth)
   const prev =
@@ -39,6 +49,7 @@ export function buildHomeVerdict(
       deltaFen: null,
       causes: [],
       structureChanged: false,
+      segment,
     }
   }
 
@@ -51,6 +62,7 @@ export function buildHomeVerdict(
       deltaFen: null,
       causes: [],
       structureChanged: false,
+      segment,
     }
   }
 
@@ -66,6 +78,7 @@ export function buildHomeVerdict(
     deltaFen,
     causes,
     structureChanged,
+    segment,
   }
 }
 

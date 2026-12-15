@@ -56,7 +56,7 @@ export function HomePage() {
   const latest = months[months.length - 1]
   const prevYm = previousYearMonth(latest.yearMonth)
   const previous = months.find((m) => m.yearMonth === prevYm) ?? null
-  const verdict = buildHomeVerdict(latest, previous)
+  const verdict = buildHomeVerdict(latest, previous, months)
   const recent = buildRecentRows(months, 6, 12)
 
   return (
