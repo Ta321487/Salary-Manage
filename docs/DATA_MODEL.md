@@ -1,7 +1,8 @@
 # 数据模型（第一期定稿）
 
 > 对齐：`ARCHIVE.md`、`TECH.md`、解析白名单  
-> 更新：2026-12-14  
+> 更新：2026-12-15（结构断点不依赖 projectId）  
+
 > 金额一律 **分（整数）**；界面再格式化为元。
 
 ---
@@ -16,13 +17,15 @@
 | `fields` | `Record<string, number>` | 中软**非身份**列：数值类（金额为分；天数/系数按解析规则） |
 | `remark` | `string \| null` | 备注原文（已无身份列；备注里若含敏感手写内容仍只作展示脚注） |
 | `nightShiftFen` | `number \| null` | 从备注解析的夜班金额（分）；供主因，**不替代** `fields['其它奖金补助']` |
-| `projectId` | `string \| null` | 二期项目标签；一期恒 `null` |
+| `projectId` | `string \| null` | 项目标签（**停车场**）；一期/二期恒可 `null`；结构断点不依赖此字段 |
 | `sourceFileName` | `string \| null` | 可选，仅文件名，不含路径 |
 | `updatedAt` | `string` | ISO 时间 |
 
 **构成 UI**：遍历 `fields` 中值 ≠ 0 的项，**key 原样为表头**。
 
 **环比主结论**：只用 `fields['实发工资']`。
+
+**结构变化（二期）**：由 Domain 根据相邻月 `fields` / `nightShiftFen` **计算**，不单独落库；不依赖 `projectId`。
 
 ### HomeVerdict（首页展示用，Domain 产出）
 
@@ -203,7 +206,7 @@ interface SalaryArchiveV1 {
 | Store | Key | Value |
 |-------|-----|-------|
 | `months` | `yearMonth` | `PayslipMonth` |
-| `meta` | `'prefs'` | `{ compareMode: 'all' \| 'project' }` 等；一期 compareMode 可写死 `all` |
+| `meta` | `'prefs'` | `{ compareMode: 'all' \| 'project' }` 等；compareMode 写死 / 仅 `all`（`project` 为停车场） |
 
 同月写入 = **覆盖**整条记录。
 

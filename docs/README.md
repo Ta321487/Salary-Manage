@@ -4,7 +4,7 @@
 |------|------|------|
 | [PRD.md](./PRD.md) | 产品一句话、口径、信息架构、范围、验收、决策记录 | 已冻结草案 |
 | [ROADMAP.md](./ROADMAP.md) | **迭代方向**（一 / 二 / 三期 + 停车场） | 已补 |
-| [USER_STORIES.md](./USER_STORIES.md) | 用户故事与验收（当前偏第一期） | 已对齐 PRD |
+| [USER_STORIES.md](./USER_STORIES.md) | 用户故事与验收（一期 + 二期 US-S1/S3；US-S2 停车场） | 已对齐 PRD |
 | [PROTOTYPE.md](./PROTOTYPE.md) | 线框、关键路径、界面状态 | 草案 |
 | [mockups/index.html](./mockups/index.html) | **可点界面预览**（浏览器打开） | 视觉草案 |
 | [UI_SPEC.md](./UI_SPEC.md) | 布局、组件、文案、隐私 UI | 草案 |
